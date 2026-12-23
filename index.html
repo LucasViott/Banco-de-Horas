@@ -696,7 +696,9 @@
   const ALMOCO_PADRAO    = 60;
   const TURNOS           = ['08:00','09:00'];
   const AVISO_SAIDA_MIN  = 10;           // antecedência do primeiro aviso de saída
-  const LIMITE_AVISO_MIN = 120;          // depois disso não avisa mais que a hora passou
+  const LIMITE_BANCO_DIA = 120;          // máximo de banco de horas por dia
+  const INICIO_BANCO_MIN = 5;            // minutos após a saída prevista para lembrar do limite
+  const LIMITE_AVISO_MIN = LIMITE_BANCO_DIA + 120; // depois disso não avisa mais
   const CAMPOS_HORA = ORDEM.concat(['declaracaoInicio','declaracaoFim']);
 
   let registros = [];
@@ -1241,6 +1243,10 @@
     modalAberto = null;
     if(focoAnterior && focoAnterior.focus) focoAnterior.focus();
   }
+  function descartarModal(id){
+    for(let i = filaModais.length - 1; i >= 0; i--) if(filaModais[i].id === id) filaModais.splice(i, 1);
+    if(modalAberto && modalAberto.id === id) esconderModal();
+  }
   function fecharModal(){
     if(!modalAberto) return;
     esconderModal();
@@ -1391,21 +1397,39 @@
     const falta = alvo - (agora.getHours() * 60 + agora.getMinutes());
     if(falta > AVISO_SAIDA_MIN || falta < -LIMITE_AVISO_MIN) return;
 
+    const hora = minParaHhmm(alvo % 1440);
+    const passou = -falta, restante = LIMITE_BANCO_DIA - passou;
+    const maximo = '<strong>' + fmtLimiteBanco() + '</strong> de banco por dia';
+    const ate = '<strong>' + minParaHhmm((alvo + LIMITE_BANCO_DIA) % 1440) + '</strong>';
+    const registrar = ' Lembre-se de bater e registrar a saída.';
+
+    // Em ordem; vale a última etapa já alcançada
+    const etapas = [
+      { nome: 'antes', em: -AVISO_SAIDA_MIN, urgente: true, titulo: '⏳ Sua saída é às ' + hora,
+        html: 'Faltam <strong>' + falta + ' min</strong> para o fim da sua jornada.' },
+      { nome: 'hora', em: 0, urgente: true, titulo: falta === 0 ? '🏁 Hora de sair!' : '🏁 Sua hora de sair já passou',
+        html: 'Sua jornada terminou às <strong>' + hora + '</strong>.' + registrar },
+      { nome: 'banco', em: INICIO_BANCO_MIN, urgente: false, titulo: '⏱ Você está fazendo banco de horas',
+        html: 'O máximo é ' + maximo + '.<br>Hoje você pode ficar até ' + ate + '.' },
+      { nome: 'quaseLimite', em: LIMITE_BANCO_DIA - AVISO_SAIDA_MIN, urgente: true, titulo: '⚠️ Limite de banco chegando',
+        html: 'Faltam <strong>' + restante + ' min</strong> para o máximo de ' + maximo + '.<br>Saia até ' + ate + '.' },
+      { nome: 'limite', em: LIMITE_BANCO_DIA, urgente: true, titulo: '🛑 Limite de banco atingido',
+        html: 'Você chegou ao máximo de ' + maximo + ' às ' + ate + '.' + registrar }
+    ];
+    const atual = etapas.filter(e => passou >= e.em).length - 1;
+
     // Cada etapa avisa uma vez por horário; se as batidas mudarem a saída, avisa de novo
-    const etapa = falta > 0 ? 'antes' : 'hora';
     const chave = r.data + '|' + alvo + '|';
     const ultimo = Storage.get(LS_SAIDA);
-    if(ultimo === chave + etapa || ultimo === chave + 'hora') return;
-    Storage.set(LS_SAIDA, chave + etapa);
+    if(etapas.findIndex(e => ultimo === chave + e.nome) >= atual) return;
+    const e = etapas[atual];
+    Storage.set(LS_SAIDA, chave + e.nome);
 
-    const hora = minParaHhmm(alvo % 1440);
-    const titulo = falta > 0 ? '⏳ Sua saída é às ' + hora : falta === 0 ? '🏁 Hora de sair!' : '🏁 Sua hora de sair já passou';
-    const html = falta > 0
-      ? 'Faltam <strong>' + falta + ' min</strong> para o fim da sua jornada.'
-      : 'Sua jornada terminou às <strong>' + hora + '</strong>. Lembre-se de bater e registrar a saída.';
-    notificarSistema(titulo, html, 'bh-saida');
-    abrirModal('alertaSaida', 'textoSaida', html, 'tituloSaida', titulo, true);
+    descartarModal('alertaSaida'); // o aviso anterior, se ninguém fechou, já está vencido
+    notificarSistema(e.titulo, e.html, 'bh-saida');
+    abrirModal('alertaSaida', 'textoSaida', e.html, 'tituloSaida', e.titulo, e.urgente);
   }
+  const fmtLimiteBanco = () => LIMITE_BANCO_DIA / 60 + ' horas';
 
   // Cartão do topo: sempre sobre o dia de hoje, qualquer que seja o dia aberto no formulário
   function atualizarSaidaHoje(){
@@ -1425,7 +1449,7 @@
       const falta = alvo - (agora.getHours() * 60 + agora.getMinutes());
       valor = minParaHhmm(alvo % 1440);
       cls = falta <= 0 ? 'passou' : falta <= AVISO_SAIDA_MIN ? 'perto' : '';
-      det = falta > 0 ? 'Faltam ' + minParaHhmm(falta) : falta === 0 ? 'Hora de sair!' : 'Passou há ' + minParaHhmm(falta);
+      det = falta > 0 ? 'Faltam ' + minParaHhmm(falta) : falta === 0 ? 'Hora de sair!' : 'Passou há ' + minParaHhmm(falta) + ' · máximo até ' + minParaHhmm((alvo + LIMITE_BANCO_DIA) % 1440);
     }
     $('saidaHoje').className = 'saida-hoje ' + cls;
     $('saidaHojeRotulo').textContent = rotulo;
@@ -1906,6 +1930,14 @@
             }
           }
         }
+      }
+
+      const bancoNoDia = extra || sabadoBanco;
+      if(bancoNoDia > LIMITE_BANCO_DIA){
+        abrirModal('alertaGif', 'textoAlerta',
+          'Este dia ficou com <strong>' + minParaHhmm(bancoNoDia) + '</strong> de banco de horas.<br>' +
+          'O máximo é <strong>' + fmtLimiteBanco() + '</strong> por dia. Confira os horários registrados.',
+          'tituloAlerta', '⚠️ Acima do limite de banco do dia');
       }
 
       const saldoTotal = calcularSaldoTotal();
