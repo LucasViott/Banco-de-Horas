@@ -103,8 +103,36 @@
     50%{transform:scale(1.05)}
   }
 
+  .saida-hoje{
+    display:flex;flex-wrap:wrap;gap:12px 28px;align-items:center;justify-content:space-between;
+    background:var(--azul);color:#fff;border-radius:16px;padding:22px 28px;margin-bottom:22px;
+    transition:background .3s;
+  }
+  html[data-tema="escuro"] .saida-hoje{background:#1d4ed8}
+  .saida-hoje .rotulo{color:inherit;opacity:.9}
+  .saida-hoje-valor{font-size:clamp(2.6rem,10vw,3.8rem);font-weight:800;line-height:1;font-variant-numeric:tabular-nums}
+  .saida-hoje-det{font-size:1.05rem;font-weight:600;font-variant-numeric:tabular-nums}
+  html .saida-hoje.neutro{background:var(--card);color:var(--txt);border:1px solid var(--borda)}
+  html .saida-hoje.perto{background:#b45309}
+  html .saida-hoje.passou{background:#b91c1c}
+
+  .modal.urgente{background:rgba(127,0,0,.88);animation:piscar-fundo 1s steps(1) infinite}
+  .modal.urgente .modal-conteudo{
+    max-width:640px;padding:40px 32px;background:#b91c1c;color:#fff;
+    border:6px solid #fde047;box-shadow:0 0 80px rgba(253,224,71,.6);
+  }
+  .modal.urgente h3{font-size:clamp(1.8rem,6vw,2.8rem);line-height:1.15;color:#fde047;margin-bottom:16px}
+  .modal.urgente p{font-size:1.25rem;color:#fff}
+  .modal.urgente img{display:none}
+  .modal.urgente .btn.primario{background:#fde047;border-color:#fde047;color:#450a0a;font-size:1.2rem;padding:14px 36px}
+  @keyframes piscar-fundo{ 0%{background:rgba(127,0,0,.88)} 50%{background:rgba(20,0,0,.88)} }
+  @media (prefers-reduced-motion: reduce){ .modal.urgente{animation:none} }
+
+  .config-alertas{margin-top:14px;font-size:.82rem;color:var(--mut)}
+  .config-alertas summary{cursor:pointer}
+  .config-alertas .btn{margin-top:10px;width:100%}
+
   .faixa-alertas{border-left-color:var(--laranja)}
-  .faixa-alertas.ativo{border-left-color:var(--pos)}
   .faixa-alertas.bloqueado{border-left-color:var(--neg)}
   .faixa-alertas #textoAlertas{flex:1;min-width:220px}
   .faixa-alertas .btn{padding:7px 12px;font-size:.82rem}
@@ -407,17 +435,24 @@
     </div>
   </div>
 
+  <div class="saida-hoje neutro" id="saidaHoje">
+    <div>
+      <span class="rotulo" id="saidaHojeRotulo">Sua saída hoje</span>
+      <div class="saida-hoje-valor" id="saidaHojeValor">—:—</div>
+    </div>
+    <div class="saida-hoje-det" id="saidaHojeDet"></div>
+  </div>
+
   <div class="faixa-ponto" id="faixaPonto">
     <span class="faixa-icone">📅</span>
     <span id="textoPeriodo">Fechamento do ponto: —</span>
     <span class="faixa-dias" id="diasFechamento">—</span>
   </div>
 
-  <div class="faixa-ponto faixa-alertas" id="faixaAlertas">
+  <div class="faixa-ponto faixa-alertas oculto" id="faixaAlertas">
     <span class="faixa-icone">🔔</span>
     <span id="textoAlertas" role="status"></span>
     <button type="button" class="btn primario oculto" id="btnAtivarAlertas">Ativar alertas</button>
-    <button type="button" class="btn oculto" id="btnTestarAlertas">Testar alerta</button>
   </div>
 
   <div class="saldo-card" id="saldoCard">
@@ -536,6 +571,10 @@
           <div><label for="tolerancia">Tolerância de atraso (minutos)</label><input type="number" id="tolerancia" min="0" max="60" step="1" value="5"></div>
         </div>
         <p class="nota">Válido de segunda a sexta, com 1 hora de almoço. A tolerância só controla os alertas; o saldo conta todos os minutos.</p>
+        <details class="config-alertas">
+          <summary>Testar alertas</summary>
+          <button type="button" class="btn" id="btnTestarAlertas">Testar pop-up, som e notificação</button>
+        </details>
       </section>
 
       <section class="painel">
@@ -648,6 +687,8 @@
   const DIA_ABERTURA   = 16;
   const ATRASO_ALERTA  = 1000;
   const LS_SAIDA = 'bancoHoras.avisoSaida.v1';
+  const LS_BOASVINDAS = 'bancoHoras.alertasApresentados.v1';
+  const DURACAO_ALARME = 30; // segundos, se ninguém fechar o pop-up antes
   const JORNADA_ANTIGA   = 528;          // 08h48, até a véspera de JORNADA_NOVA_DE
   const JORNADA_NOVA     = 504;          // 08h24: 08:00→17:24 e 09:00→18:24
   const JORNADA_NOVA_DE  = '2026-12-23';
@@ -1169,26 +1210,40 @@
   let modalAberto = null, focoAnterior = null;
   let timerAlerta = null, alertaPendente = null;
 
-  // Um pop-up por vez: os demais esperam na fila em vez de se sobrepor
-  function abrirModal(id, textoId, html, tituloId, titulo){
-    filaModais.push({ id, textoId, html, tituloId, titulo });
+  // Um pop-up por vez: os demais esperam na fila. O urgente passa na frente
+  // do que estiver aberto, que volta em seguida.
+  function abrirModal(id, textoId, html, tituloId, titulo, urgente){
+    const m = { id, textoId, html, tituloId, titulo, urgente: !!urgente };
+    if(urgente && modalAberto && !modalAberto.urgente){
+      filaModais.unshift(m, modalAberto);
+      esconderModal();
+    } else if(urgente){
+      const i = filaModais.findIndex(x => !x.urgente);
+      filaModais.splice(i < 0 ? filaModais.length : i, 0, m);
+    } else filaModais.push(m);
     proximoModal();
   }
   function proximoModal(){
     if(modalAberto || !filaModais.length) return;
     const m = filaModais.shift();
-    modalAberto = m.id;
+    modalAberto = m;
     $(m.textoId).innerHTML = m.html;
     if(m.tituloId) $(m.tituloId).textContent = m.titulo;
     focoAnterior = document.activeElement;
+    $(m.id).classList.toggle('urgente', m.urgente);
     $(m.id).classList.remove('oculto');
     $(MODAIS[m.id]).focus();
+    if(m.urgente) Alarme.tocar(m.titulo);
+  }
+  function esconderModal(){
+    Alarme.parar();
+    $(modalAberto.id).classList.add('oculto');
+    modalAberto = null;
+    if(focoAnterior && focoAnterior.focus) focoAnterior.focus();
   }
   function fecharModal(){
     if(!modalAberto) return;
-    $(modalAberto).classList.add('oculto');
-    modalAberto = null;
-    if(focoAnterior && focoAnterior.focus) focoAnterior.focus();
+    esconderModal();
     proximoModal();
   }
   Object.keys(MODAIS).forEach(id => $(MODAIS[id]).addEventListener('click', fecharModal));
@@ -1210,6 +1265,57 @@
     if(fn) fn();
   }
 
+  /* ---------------- Alarme sonoro ---------------- */
+  // O navegador só libera som depois de um clique ou tecla na página.
+  // A sirene inteira é agendada de uma vez para não falhar com a aba em segundo plano.
+  const Alarme = {
+    ctx: null, saida: null, timer: null, tituloPagina: document.title,
+    liberar(){
+      try{
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if(!AC) return;
+        if(!this.ctx) this.ctx = new AC();
+        if(this.ctx.state === 'suspended') this.ctx.resume().catch(() => {});
+      }catch(e){}
+    },
+    tocar(titulo){
+      this.parar();
+      let aceso = false;
+      const piscar = () => { aceso = !aceso; document.title = aceso ? '🚨 ' + titulo : this.tituloPagina; };
+      piscar();
+      this.timer = setInterval(piscar, 1000);
+      this.liberar();
+      if(!this.ctx) return;
+      try{
+        const ctx = this.ctx, t0 = ctx.currentTime + 0.05;
+        const osc = ctx.createOscillator(), vol = ctx.createGain();
+        osc.type = 'square';
+        vol.gain.setValueAtTime(0, t0);
+        // Dois tons alternados, com uma pausa curta a cada segundo
+        for(let i = 0; i < DURACAO_ALARME; i++){
+          const t = t0 + i;
+          osc.frequency.setValueAtTime(960, t);
+          osc.frequency.setValueAtTime(720, t + 0.4);
+          vol.gain.setValueAtTime(0.5, t);
+          vol.gain.setValueAtTime(0, t + 0.8);
+        }
+        osc.connect(vol); vol.connect(ctx.destination);
+        osc.start(t0); osc.stop(t0 + DURACAO_ALARME);
+        this.saida = { osc, vol };
+      }catch(e){ console.warn('[BancoHoras] Som indisponível:', e); }
+    },
+    parar(){
+      clearInterval(this.timer);
+      document.title = this.tituloPagina;
+      if(this.saida){
+        try{ this.saida.osc.stop(); }catch(e){}
+        this.saida.vol.disconnect();
+        this.saida = null;
+      }
+    }
+  };
+  ['pointerdown','keydown'].forEach(ev => document.addEventListener(ev, () => Alarme.liberar(), true));
+
   /* ---------------- Notificações do sistema operacional ---------------- */
   const temNotificacao = 'Notification' in window && window.isSecureContext;
   const semHtml = html => html.replace(/<br\s*\/?>/g, '\n').replace(/<[^>]+>/g, '');
@@ -1223,30 +1329,52 @@
     }catch(e){ console.error('[BancoHoras] Notificação falhou:', e); return false; }
   }
 
+  // A faixa só aparece enquanto falta resolver algo
   function atualizarFaixaAlertas(){
     const estado = temNotificacao ? Notification.permission : 'indisponivel';
     const textos = {
-      granted: 'Alertas na máquina <b>ativados</b>. Mantenha o site aberto; pode ficar minimizado.',
-      default: '<b>Ative os alertas na máquina</b> para ser avisado de atrasos e da hora de sair mesmo com o site minimizado.',
+      granted: '',
+      default: '<b>Permita as notificações</b> para ser avisado de atrasos e da hora de sair mesmo com o site minimizado.',
       denied: '<b>Alertas bloqueados neste navegador.</b> Clique no ícone ao lado do endereço do site, permita Notificações e recarregue a página.',
       indisponivel: 'Este navegador não permite alertas na máquina neste endereço. Os avisos aparecem só dentro do site.'
     };
     $('textoAlertas').innerHTML = textos[estado];
-    $('faixaAlertas').classList.toggle('ativo', estado === 'granted');
+    $('faixaAlertas').classList.toggle('oculto', estado === 'granted');
     $('faixaAlertas').classList.toggle('bloqueado', estado === 'denied');
     $('btnAtivarAlertas').classList.toggle('oculto', estado !== 'default');
-    $('btnTestarAlertas').classList.toggle('oculto', estado !== 'granted');
   }
-  function testarAlerta(){
-    if(!notificarSistema('🔔 Alertas funcionando', 'Você será avisado de atrasos e da hora de sair.', 'bh-teste'))
-      alert('O navegador não conseguiu mostrar a notificação.');
+  // Primeira notificação, uma única vez por navegador
+  function apresentarAlertas(){
+    if(!temNotificacao || Notification.permission !== 'granted' || Storage.get(LS_BOASVINDAS)) return;
+    if(notificarSistema('🔔 Alertas do Banco de Horas ativados', 'Você será avisado de atrasos e da hora de sair. Mantenha o site aberto; pode ficar minimizado.', 'bh-boasvindas'))
+      Storage.set(LS_BOASVINDAS, '1');
   }
-  $('btnAtivarAlertas').addEventListener('click', async () => {
+  async function pedirPermissao(){
     try{ await Notification.requestPermission(); }catch(e){}
     atualizarFaixaAlertas();
-    if(Notification.permission === 'granted') testarAlerta();
+    apresentarAlertas();
+  }
+  // Pede ao abrir. Firefox e Safari recusam na hora o pedido sem clique;
+  // nesse caso, pede de novo no primeiro clique em qualquer lugar da página.
+  async function iniciarAlertas(){
+    atualizarFaixaAlertas();
+    apresentarAlertas();
+    if(!temNotificacao || Notification.permission !== 'default') return;
+    const inicio = Date.now();
+    await pedirPermissao();
+    if(Notification.permission === 'default' && Date.now() - inicio < 500)
+      document.addEventListener('click', e => {
+        if(e.target.id !== 'btnAtivarAlertas' && Notification.permission === 'default') pedirPermissao();
+      }, { once: true });
+  }
+  $('btnAtivarAlertas').addEventListener('click', pedirPermissao);
+  $('btnTestarAlertas').addEventListener('click', () => {
+    const ok = notificarSistema('🚨 Teste de alerta', 'É assim que você será avisado.', 'bh-teste');
+    abrirModal('alertaSaida', 'textoSaida',
+      ok ? 'É assim que você será avisado, com som e notificação na máquina.'
+         : 'Pop-up e som funcionam, mas a <strong>notificação na máquina não está liberada</strong> neste navegador.',
+      'tituloSaida', '🚨 Teste de alerta', true);
   });
-  $('btnTestarAlertas').addEventListener('click', testarAlerta);
 
   /* ---------------- Aviso da hora de sair ---------------- */
   // Se o formulário está no dia de hoje, vale o que está nele; senão, o que foi salvo
@@ -1276,7 +1404,33 @@
       ? 'Faltam <strong>' + falta + ' min</strong> para o fim da sua jornada.'
       : 'Sua jornada terminou às <strong>' + hora + '</strong>. Lembre-se de bater e registrar a saída.';
     notificarSistema(titulo, html, 'bh-saida');
-    abrirModal('alertaSaida', 'textoSaida', html, 'tituloSaida', titulo);
+    abrirModal('alertaSaida', 'textoSaida', html, 'tituloSaida', titulo, true);
+  }
+
+  // Cartão do topo: sempre sobre o dia de hoje, qualquer que seja o dia aberto no formulário
+  function atualizarSaidaHoje(){
+    const hoje = hojeISO();
+    const r = registroDeHoje() || { data: hoje, esperado: 0 };
+    let cls = 'neutro', rotulo = 'Sua saída hoje', valor, det;
+    if(r.atestado || r.folga || isFimDeSemana(hoje)){
+      valor = r.atestado ? 'Atestado' : r.folga ? 'Folga' : 'Livre';
+      det = 'Sem jornada exigida hoje';
+    } else if(r.saida){
+      rotulo = 'Saída registrada hoje'; valor = r.saida; det = 'Jornada encerrada';
+    } else if(!r.entrada){
+      valor = minParaHhmm(saidaPrevistaMin(Object.assign({}, r, { entrada: config.entradaPrev })) % 1440);
+      det = 'Previsão para entrada às ' + config.entradaPrev + '. Registre a entrada para confirmar.';
+    } else {
+      const alvo = saidaPrevistaMin(r), agora = new Date();
+      const falta = alvo - (agora.getHours() * 60 + agora.getMinutes());
+      valor = minParaHhmm(alvo % 1440);
+      cls = falta <= 0 ? 'passou' : falta <= AVISO_SAIDA_MIN ? 'perto' : '';
+      det = falta > 0 ? 'Faltam ' + minParaHhmm(falta) : falta === 0 ? 'Hora de sair!' : 'Passou há ' + minParaHhmm(falta);
+    }
+    $('saidaHoje').className = 'saida-hoje ' + cls;
+    $('saidaHojeRotulo').textContent = rotulo;
+    $('saidaHojeValor').textContent = valor;
+    $('saidaHojeDet').textContent = det;
   }
 
   function verificarAvisoFechamento(){
@@ -1344,6 +1498,7 @@
   }
 
   function atualizarPrevisao(){
+    atualizarSaidaHoje();
     const box = $('previsaoBox'), valEl = $('previsaoValor'), detEl = $('previsaoDet');
     const rotEl = $('previsaoRotulo');
     if(!box || !valEl || !detEl || !rotEl) return;
@@ -1629,15 +1784,16 @@
     alertasMostrados[chave] = true;
     if(a.tipo === 'credito'){ abrirModal('alertaBigBrain', 'textoBigBrain', a.html); return; }
 
-    let titulo = '⏰ Horário fora do previsto!', html = a.html;
+    let titulo = '⏰ Horário fora do previsto!', html = a.html, urgente = false;
     if(a.tipo === 'atraso'){
       titulo = campo === 'entrada' ? '⏰ Atraso na entrada!' : '⏰ Atraso na volta do almoço!';
       const p = calcularSaidaPrevista();
       if(p && !$('saida').value) html += '<br>Nova saída prevista: <strong>' + p.hhmm + '</strong>.';
       // Corrigir um dia passado não é atraso acontecendo agora
-      if($('data').value === hojeISO()) notificarSistema(titulo, html, 'bh-atraso');
+      urgente = $('data').value === hojeISO();
+      if(urgente) notificarSistema(titulo, html, 'bh-atraso');
     }
-    abrirModal('alertaGif', 'textoAlerta', html, 'tituloAlerta', titulo);
+    abrirModal('alertaGif', 'textoAlerta', html, 'tituloAlerta', titulo, urgente);
   }
 
   document.querySelectorAll('#form input[type=time]').forEach(inp => {
@@ -2001,6 +2157,7 @@
   }
   function tique(){
     safeCall('virada do dia', verificarViradaDoDia);
+    safeCall('saída de hoje', atualizarSaidaHoje);
     safeCall('hora de sair', verificarHoraDeSair);
   }
   document.addEventListener('visibilitychange', () => {
@@ -2030,7 +2187,7 @@
   safeCall('atualizar faixa de ponto', atualizarFaixaPonto);
   setInterval(() => safeCall('atualizar faixa (tick)', atualizarFaixaPonto), 60000);
   safeCall('verificar aviso de fechamento', verificarAvisoFechamento);
-  safeCall('faixa de alertas', atualizarFaixaAlertas);
+  safeCall('alertas', iniciarAlertas);
   tique();
   setInterval(tique, 5000);
 
