@@ -103,6 +103,12 @@
     50%{transform:scale(1.05)}
   }
 
+  .faixa-alertas{border-left-color:var(--laranja)}
+  .faixa-alertas.ativo{border-left-color:var(--pos)}
+  .faixa-alertas.bloqueado{border-left-color:var(--neg)}
+  .faixa-alertas #textoAlertas{flex:1;min-width:220px}
+  .faixa-alertas .btn{padding:7px 12px;font-size:.82rem}
+
   .layout-2col{
     display:grid;
     grid-template-columns: minmax(0, 1fr) 340px;
@@ -116,7 +122,7 @@
   .col-direita .grid{grid-template-columns:1fr;gap:10px}
   .col-direita .nota{margin-top:10px}
   @media (max-width: 900px){
-    .layout-2col{grid-template-columns:1fr}
+    .layout-2col{grid-template-columns:minmax(0,1fr)}
     .col-direita{position:static}
   }
   .btn-tema{
@@ -171,7 +177,7 @@
   }
   .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px}
   label{display:block;font-size:.76rem;color:var(--mut);margin-bottom:6px}
-  input[type=date],input[type=time]{
+  input[type=date],input[type=time],input[type=number],select{
     width:100%;padding:10px 12px;border-radius:10px;
     border:1px solid var(--borda-input);
     background:var(--input);color:var(--txt);font-size:.95rem;font-family:inherit;
@@ -179,9 +185,9 @@
   }
   input:disabled{opacity:.45;cursor:not-allowed}
   input[readonly]{opacity:.7;cursor:not-allowed}
-  html[data-tema="escuro"] input{color-scheme:dark}
-  html[data-tema="claro"] input{color-scheme:light}
-  input:focus{outline:none;border-color:var(--azul);box-shadow:0 0 0 3px rgba(59,130,246,.2)}
+  html[data-tema="escuro"] :is(input,select){color-scheme:dark}
+  html[data-tema="claro"] :is(input,select){color-scheme:light}
+  input:focus,select:focus{outline:none;border-color:var(--azul);box-shadow:0 0 0 3px rgba(59,130,246,.2)}
   input.divergente{border-color:var(--laranja);box-shadow:0 0 0 3px rgba(245,158,11,.15)}
   input.correto{border-color:var(--pos);box-shadow:0 0 0 3px rgba(34,197,94,.15)}
   input.antecipado{border-color:var(--roxo);box-shadow:0 0 0 3px rgba(139,92,246,.18)}
@@ -284,13 +290,13 @@
     font-size:.78rem;font-family:inherit;font-weight:600;transition:.15s;
   }
   .cal-hoje:hover{background:var(--hover-btn)}
-  .cal-diasSemana{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin-bottom:6px;}
+  .cal-diasSemana{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;margin-bottom:6px;}
   .cal-diasSemana div{
     text-align:center;font-size:.66rem;color:var(--mut);
     text-transform:uppercase;letter-spacing:.6px;font-weight:600;padding:4px 0;
   }
   .cal-diasSemana div.sab{color:var(--roxo)}
-  .cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;}
+  .cal-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;}
   .cal-dia{
     position:relative;aspect-ratio:1;border:1px solid var(--borda);
     background:var(--card2);border-radius:8px;color:var(--txt);
@@ -334,6 +340,7 @@
   .mut{color:var(--mut);opacity:.65}
   .tag{font-size:.62rem;background:#64748b;color:#fff;padding:2px 6px;border-radius:5px;margin-left:6px;text-transform:uppercase;letter-spacing:.5px}
   .tag.andamento{background:var(--laranja)}
+  .tag.revisar{background:var(--neg)}
   .tag.sabado{background:var(--roxo)}
   .tag.atestado{background:var(--pos)}
   .tag.declaracao{background:var(--azul)}
@@ -384,7 +391,7 @@
       <p class="sub">Registre e consulte seus pontos. Os dados ficam salvos neste navegador.</p>
     </div>
     <div class="topo-acoes">
-      <span class="status-salvo" id="statusSalvo">✓ Salvo automaticamente</span>
+      <span class="status-salvo" id="statusSalvo">✓ Tudo salvo</span>
       <button class="btn-tema" id="btnTema" type="button">
         <span id="iconeTema">🌙</span><span id="txtTema">Modo claro</span>
       </button>
@@ -404,6 +411,13 @@
     <span class="faixa-icone">📅</span>
     <span id="textoPeriodo">Fechamento do ponto: —</span>
     <span class="faixa-dias" id="diasFechamento">—</span>
+  </div>
+
+  <div class="faixa-ponto faixa-alertas" id="faixaAlertas">
+    <span class="faixa-icone">🔔</span>
+    <span id="textoAlertas" role="status"></span>
+    <button type="button" class="btn primario oculto" id="btnAtivarAlertas">Ativar alertas</button>
+    <button type="button" class="btn oculto" id="btnTestarAlertas">Testar alerta</button>
   </div>
 
   <div class="saldo-card" id="saldoCard">
@@ -479,7 +493,7 @@
           <button type="button" class="cal-hoje" id="calHoje" title="Ir para hoje">Hoje</button>
         </div>
         <div class="cal-diasSemana">
-          <div>Dom</div><div>Seg</div><div>Ter</div><div>Qua</div><div>Qui</div><div>Sex</div><div class="sab">Sáb</div>
+          <div class="sab">Dom</div><div>Seg</div><div>Ter</div><div>Qua</div><div>Qui</div><div>Sex</div><div class="sab">Sáb</div>
         </div>
         <div class="cal-grid" id="calGrid"></div>
         <div class="cal-legenda">
@@ -487,7 +501,7 @@
           <span><i class="lg lg-incompleto"></i>Incompleto</span>
           <span><i class="lg lg-folga"></i>Folga</span>
           <span><i class="lg lg-atestado"></i>Atestado</span>
-          <span><i class="lg lg-sabado"></i>Sábado (banco)</span>
+          <span><i class="lg lg-sabado"></i>Fim de semana (banco)</span>
           <span style="margin-left:auto;opacity:.75">Clique em um dia para editar</span>
         </div>
       </section>
@@ -507,8 +521,8 @@
         </div>
         <p class="nota">
           Dias com as 4 batidas ou com entrada+saída contam no saldo.
-          <strong>Sem batida de almoço</strong>, o dia é limitado a 08h48 (nunca fica positivo).
-          Sábados, folgas e atestados não exigem jornada.
+          <strong>Sem batida de almoço</strong>, o dia é limitado à jornada (nunca fica positivo).
+          Sábados, domingos, folgas e atestados não exigem jornada.
           Clique em uma linha para editar.
         </p>
       </section>
@@ -516,20 +530,22 @@
 
     <aside class="col-direita">
       <section class="painel">
-        <h2>Horários previstos</h2>
+        <h2>Meu horário</h2>
         <div class="grid">
-          <div><label for="entradaPrev">Entrada</label><input type="time" id="entradaPrev" value="08:00"></div>
-          <div><label for="saidaPrev">Saída</label><input type="time" id="saidaPrev" value="17:00"></div>
+          <div><label for="entradaPrev">Turno</label><select id="entradaPrev"></select></div>
+          <div><label for="tolerancia">Tolerância de atraso (minutos)</label><input type="number" id="tolerancia" min="0" max="60" step="1" value="5"></div>
         </div>
-        <p class="nota">Válidos de segunda a sexta. Aos sábados não há jornada fixa.</p>
+        <p class="nota">Válido de segunda a sexta, com 1 hora de almoço. A tolerância só controla os alertas; o saldo conta todos os minutos.</p>
       </section>
 
       <section class="painel">
-        <h2>Jornada diária esperada</h2>
+        <h2>Jornada diária</h2>
         <div class="grid">
-          <div><label for="jornada">Duração</label><input type="time" id="jornada" value="08:48"></div>
+          <div><label for="jornada">Duração</label><input type="time" id="jornada" value="08:24"></div>
+          <div><label for="jornadaDe">Válida a partir de</label><input type="date" id="jornadaDe"></div>
+          <button type="button" class="btn" id="btnJornada">Aplicar jornada</button>
         </div>
-        <p class="nota">Padrão: 08h48. Sábados, folgas e atestados têm jornada 00:00.</p>
+        <p class="nota">Dias anteriores a essa data mantêm a jornada antiga. Fins de semana, folgas e atestados têm jornada 00:00.</p>
       </section>
 
       <section class="painel">
@@ -541,17 +557,17 @@
           <input type="file" id="arquivo" accept="application/json" class="oculto">
         </div>
         <p class="nota" style="margin-top:12px">
-          💾 Salvamento automático em 3 camadas (localStorage + sessionStorage + window.name).
+          💾 Os lançamentos ficam só neste navegador. Exporte um backup de vez em quando.
         </p>
       </section>
     </aside>
   </div>
 </div>
 
-<div id="alertaGif" class="modal oculto">
+<div id="alertaGif" class="modal oculto" role="dialog" aria-modal="true">
   <div class="modal-conteudo">
-    <img src="https://media1.tenor.com/m/Nrkhk8qjNrgAAAAd/the-rock-swiftsgnf.gif" alt="Alerta">
-    <h3>⏰ Horário fora do previsto!</h3>
+    <img src="https://media1.tenor.com/m/Nrkhk8qjNrgAAAAd/the-rock-swiftsgnf.gif" alt="Alerta" onerror="this.style.display='none'">
+    <h3 id="tituloAlerta">⏰ Horário fora do previsto!</h3>
     <p id="textoAlerta"></p>
     <div class="acoes" style="justify-content:center">
       <button class="btn primario" id="btnFecharAlerta">Entendi</button>
@@ -559,9 +575,19 @@
   </div>
 </div>
 
-<div id="alertaBigBrain" class="modal modal-bigbrain oculto">
+<div id="alertaSaida" class="modal modal-saldo oculto" role="dialog" aria-modal="true">
   <div class="modal-conteudo">
-    <img src="https://media1.tenor.com/m/Ylv1nAq2sz4AAAAC/big-brain.gif" alt="Saída antecipada com crédito">
+    <h3 id="tituloSaida">🏁 Hora de sair!</h3>
+    <p id="textoSaida"></p>
+    <div class="acoes" style="justify-content:center">
+      <button class="btn primario" id="btnSaidaOk">Entendi</button>
+    </div>
+  </div>
+</div>
+
+<div id="alertaBigBrain" class="modal modal-bigbrain oculto" role="dialog" aria-modal="true">
+  <div class="modal-conteudo">
+    <img src="https://media1.tenor.com/m/Ylv1nAq2sz4AAAAC/big-brain.gif" alt="Saída antecipada com crédito" onerror="this.style.display='none'">
     <h3>🧠 Saída antecipada — banco positivo!</h3>
     <p id="textoBigBrain"></p>
     <div class="acoes" style="justify-content:center">
@@ -570,9 +596,9 @@
   </div>
 </div>
 
-<div id="alertaSaldo" class="modal modal-saldo oculto">
+<div id="alertaSaldo" class="modal modal-saldo oculto" role="dialog" aria-modal="true">
   <div class="modal-conteudo">
-    <img src="https://media1.tenor.com/m/vK60kNp1grIAAAAd/treadmill-treat.gif" alt="Alerta de saldo">
+    <img src="https://media1.tenor.com/m/vK60kNp1grIAAAAd/treadmill-treat.gif" alt="Alerta de saldo" onerror="this.style.display='none'">
     <h3>📊 Atenção ao seu banco de horas!</h3>
     <p id="textoSaldo"></p>
     <div class="acoes" style="justify-content:center">
@@ -581,9 +607,9 @@
   </div>
 </div>
 
-<div id="alertaSucesso" class="modal modal-sucesso oculto">
+<div id="alertaSucesso" class="modal modal-sucesso oculto" role="dialog" aria-modal="true">
   <div class="modal-conteudo">
-    <img src="https://media1.tenor.com/m/1IVdunRUvWMAAAAC/shia-labeouf-clapping.gif" alt="Sucesso">
+    <img src="https://media1.tenor.com/m/1IVdunRUvWMAAAAC/shia-labeouf-clapping.gif" alt="Sucesso" onerror="this.style.display='none'">
     <h3>👏 Pontos batidos corretamente!</h3>
     <p id="textoSucesso"></p>
     <div class="acoes" style="justify-content:center">
@@ -592,9 +618,9 @@
   </div>
 </div>
 
-<div id="alertaFechamento" class="modal modal-fechamento oculto">
+<div id="alertaFechamento" class="modal modal-fechamento oculto" role="dialog" aria-modal="true">
   <div class="modal-conteudo">
-    <img src="https://media1.tenor.com/m/RkL40nP5d2QAAAAd/sweat.gif" alt="Fechamento">
+    <img src="https://media1.tenor.com/m/RkL40nP5d2QAAAAd/sweat.gif" alt="Fechamento" onerror="this.style.display='none'">
     <h3>😰 Fechamento do ponto chegando!</h3>
     <p id="textoFechamento"></p>
     <div class="acoes" style="justify-content:center">
@@ -621,11 +647,25 @@
   const DIA_FECHAMENTO = 15;
   const DIA_ABERTURA   = 16;
   const ATRASO_ALERTA  = 1000;
-  const DIA_SABADO     = 6;
-  const JORNADA_PADRAO = 528; // 08h48 em minutos
+  const LS_SAIDA = 'bancoHoras.avisoSaida.v1';
+  const JORNADA_ANTIGA   = 528;          // 08h48, até a véspera de JORNADA_NOVA_DE
+  const JORNADA_NOVA     = 504;          // 08h24: 08:00→17:24 e 09:00→18:24
+  const JORNADA_NOVA_DE  = '2026-12-23';
+  const INICIO_TEMPOS    = '0000-01-01';
+  const ALMOCO_PADRAO    = 60;
+  const TURNOS           = ['08:00','09:00'];
+  const AVISO_SAIDA_MIN  = 10;           // antecedência do primeiro aviso de saída
+  const LIMITE_AVISO_MIN = 120;          // depois disso não avisa mais que a hora passou
+  const CAMPOS_HORA = ORDEM.concat(['declaracaoInicio','declaracaoFim']);
 
   let registros = [];
-  let config = { jornada: JORNADA_PADRAO, entradaPrev: '08:00', saidaPrev: '17:00' };
+  let config = {
+    jornadas: [{ de: INICIO_TEMPOS, min: JORNADA_ANTIGA }, { de: JORNADA_NOVA_DE, min: JORNADA_NOVA }],
+    entradaPrev: '08:00', tolerancia: 5
+  };
+  let ultimoSalvo = 0;      // _savedAt da versão que está em memória
+  let gravacaoPendente = false;
+  let formSujo = false;     // há digitação ainda não salva no formulário
   let editandoId = null;
   let calAno, calMes;
   let alertasMostrados = {};
@@ -734,13 +774,27 @@
     return 'id-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2,10);
   };
 
-  function isSabado(iso){
-    if(!iso || typeof iso !== 'string') return false;
-    const p = iso.split('-');
-    if(p.length !== 3) return false;
-    const a = Number(p[0]), m = Number(p[1]), d = Number(p[2]);
-    if(!a || !m || !d) return false;
-    return new Date(a, m - 1, d).getDay() === DIA_SABADO;
+  const horaValida = v => typeof v === 'string' && /^([01]\d|2[0-3]):[0-5]\d$/.test(v);
+  function dataValida(iso){
+    if(typeof iso !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(iso)) return false;
+    const [a, m, d] = iso.split('-').map(Number);
+    const x = new Date(a, m - 1, d);
+    return x.getFullYear() === a && x.getMonth() === m - 1 && x.getDate() === d;
+  }
+  // 'sábado', 'domingo' ou '' em dia de semana
+  function nomeFimDeSemana(iso){
+    if(!dataValida(iso)) return '';
+    const [a, m, d] = iso.split('-').map(Number);
+    const dia = new Date(a, m - 1, d).getDay();
+    return dia === 6 ? 'sábado' : dia === 0 ? 'domingo' : '';
+  }
+  const isFimDeSemana = iso => nomeFimDeSemana(iso) !== '';
+
+  // Jornada em vigor numa data
+  function jornadaDe(iso){
+    let min = config.jornadas[0].min;
+    config.jornadas.forEach(j => { if(j.de <= iso) min = j.min; });
+    return min;
   }
 
   function safeCall(rotulo, fn){
@@ -801,9 +855,10 @@
     if(!achados.length){ alert('Nenhum dado encontrado para recuperar.'); return; }
     achados.sort((a,b) => (b.dados._savedAt||0) - (a.dados._savedAt||0));
     const melhor = achados[0];
-    registros = melhor.dados.registros.map(normalizarRegistro);
-    if(melhor.dados.config) config = Object.assign(config, melhor.dados.config);
+    aplicarDados(melhor.dados);
     safeCall('persistir', persistir);
+    safeCall('config na tela', preencherConfig);
+    safeCall('form', carregarDiaNoForm);
     safeCall('render', render);
     alert('Recuperados ' + registros.length + ' lançamento(s) da camada "' + melhor.layer + '".');
   }
@@ -812,10 +867,6 @@
      CÁLCULOS DE HORAS
      ============================================================ */
 
-  // Detecta se o registro tem batida de almoço completa
-  function temPunchAlmoco(r){
-    return !!(r.saidaAlmoco && r.voltaAlmoco);
-  }
   // Detecta se só tem entrada + saída (sem almoço)
   function somenteEntradaSaida(r){
     return !!(r.entrada && r.saida && !r.saidaAlmoco && !r.voltaAlmoco);
@@ -832,75 +883,74 @@
     return d;
   }
 
-  // Jornada exigida efetiva (sábado, folga, atestado → 0)
+  // Batidas numa linha do tempo contínua: hora menor que a anterior = dia seguinte
+  function linhaDoTempo(r){
+    const t = {};
+    let base = 0, ant = null, primeiro = null;
+    ORDEM.forEach(c => {
+      if(!r[c]) return;
+      let m = hhmmParaMin(r[c]) + base;
+      if(ant !== null && m < ant){ base += 1440; m += 1440; }
+      if(primeiro === null) primeiro = m;
+      t[c] = m; ant = m;
+    });
+    return { t, viraDia: base > 0, invalida: ant !== null && ant - primeiro >= 1440 };
+  }
+  // Ex.: almoço com volta antes da saída
+  const batidasInvalidas = r => linhaDoTempo(r).invalida;
+
+  // Jornada exigida efetiva (fim de semana, folga, atestado → 0)
   function esperadoEfetivo(r){
-    if(!r) return 0;
-    if(r.folga || r.atestado) return 0;
-    if(isSabado(r.data)) return 0;
-    return (typeof r.esperado === 'number') ? r.esperado : config.jornada;
+    if(!r || r.folga || r.atestado || isFimDeSemana(r.data)) return 0;
+    return r.esperado > 0 ? r.esperado : jornadaDe(r.data);
   }
 
-  // Minutos trabalhados considerando as regras:
-  //  - Batidas completas + declaração → normal
-  //  - Só entrada+saída (sem almoço) → cap em config.jornada (não deixa positivo)
-  //  - Sábado/folga/atestado → tudo conta como banco (sem cap)
+  // Minutos trabalhados: soma os períodos fechados, sem contar duas vezes
+  // o que a declaração repete. Só entrada+saída em dia útil é limitado à jornada.
   function trabalhadoMin(r){
-    let total = 0;
-    const temLunch = temPunchAlmoco(r);
+    const { t, invalida } = linhaDoTempo(r);
     const soES = somenteEntradaSaida(r);
-
-    if(temLunch){
-      if(r.entrada && r.saidaAlmoco){
-        let p = hhmmParaMin(r.saidaAlmoco) - hhmmParaMin(r.entrada);
-        if(p < 0) p += 1440;
-        total += p;
+    const periodos = [];
+    if(!invalida){
+      if(soES) periodos.push([t.entrada, t.saida]);
+      else {
+        if(r.entrada && r.saidaAlmoco) periodos.push([t.entrada, t.saidaAlmoco]);
+        if(r.voltaAlmoco && r.saida)   periodos.push([t.voltaAlmoco, t.saida]);
       }
-      if(r.voltaAlmoco && r.saida){
-        let p = hhmmParaMin(r.saida) - hhmmParaMin(r.voltaAlmoco);
-        if(p < 0) p += 1440;
-        total += p;
-      }
-    } else if(soES){
-      let p = hhmmParaMin(r.saida) - hhmmParaMin(r.entrada);
-      if(p < 0) p += 1440;
-      total += p;
     }
-
-    // Declaração de horas sempre soma
-    total += duracaoDeclaracao(r);
-
-    // Aplica cap somente quando é dia útil, sem almoço e sem atestado/folga
-    const ehSab = isSabado(r.data);
-    if(soES && !r.folga && !r.atestado && !ehSab){
-      if(total > config.jornada) total = config.jornada;
+    if(temDeclaracao(r)){
+      const ini = hhmmParaMin(r.declaracaoInicio);
+      periodos.push([ini, ini + duracaoDeclaracao(r)]);
     }
+    periodos.sort((a, b) => a[0] - b[0]);
+    let total = 0, fim = -Infinity;
+    periodos.forEach(([a, b]) => {
+      if(b > fim){ total += b - Math.max(a, fim); fim = b; }
+    });
 
+    const esperado = esperadoEfetivo(r);
+    if(soES && esperado > 0) total = Math.min(total, esperado);
     return total;
   }
 
-  // Dia "completo" para efeito de saldo:
-  //  - folga/atestado: sim
-  //  - 4 batidas: sim
-  //  - entrada+saída (sem almoço): sim
-  //  - só declaração: sim
-  //  - outros parciais: não
+  // Dia "completo" para efeito de saldo: folga/atestado, 4 batidas, entrada+saída,
+  // ou declaração sem nenhuma batida em aberto.
   function diaCompleto(r){
     if(r.folga || r.atestado) return true;
-    const tE = !!r.entrada, tS = !!r.saida;
-    const tSA = !!r.saidaAlmoco, tVA = !!r.voltaAlmoco;
-    if(tE && tS && tSA && tVA) return true;
-    if(tE && tS && !tSA && !tVA) return true;
-    if(temDeclaracao(r)) return true;
-    return false;
+    if(batidasInvalidas(r)) return false;
+    if(somenteEntradaSaida(r)) return true;
+    if(!!r.entrada !== !!r.saidaAlmoco || !!r.voltaAlmoco !== !!r.saida) return false;
+    if(r.entrada && r.saida) return true;
+    return temDeclaracao(r);
   }
   function diaTemAlgo(r){
     return ORDEM.some(c => r[c]) || temDeclaracao(r);
   }
 
-  function calcularSaldoTotal(){
+  function calcularSaldoTotal(ignorarData){
     let t = 0, e = 0;
     registros.forEach(r => {
-      if(diaCompleto(r)){
+      if(r.data !== ignorarData && diaCompleto(r)){
         t += trabalhadoMin(r);
         e += esperadoEfetivo(r);
       }
@@ -909,25 +959,61 @@
   }
 
   function normalizarRegistro(x){
-    return {
-      id: x.id || uid(),
+    const r = {
+      id: typeof x.id === 'string' && /^[\w-]+$/.test(x.id) ? x.id : uid(),
       data: x.data,
-      entrada: x.entrada || null,
-      saidaAlmoco: x.saidaAlmoco || null,
-      voltaAlmoco: x.voltaAlmoco || null,
-      saida: x.saida || null,
-      declaracaoInicio: x.declaracaoInicio || null,
-      declaracaoFim: x.declaracaoFim || null,
       folga: !!x.folga,
       atestado: !!x.atestado,
-      esperado: typeof x.esperado === 'number' ? x.esperado : 480
+      esperado: typeof x.esperado === 'number' && x.esperado > 0 ? x.esperado : 0
     };
+    CAMPOS_HORA.forEach(c => { r[c] = horaValida(x[c]) ? x[c] : null; });
+    return r;
+  }
+
+  // Aceita config de qualquer versão. No formato antigo havia uma única jornada:
+  // quem usava o padrão passa para 08h24 a partir de JORNADA_NOVA_DE.
+  function normalizarConfig(c){
+    c = c && typeof c === 'object' ? c : {};
+    let jornadas = Array.isArray(c.jornadas)
+      ? c.jornadas.filter(j => j && typeof j.de === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(j.de) && j.min > 0 && j.min < 1440)
+                  .map(j => ({ de: j.de, min: j.min })).sort((a, b) => a.de.localeCompare(b.de))
+      : [];
+    let migrou = false;
+    if(!jornadas.length){
+      migrou = true;
+      let base = c.jornada > 0 && c.jornada < 1440 ? c.jornada : JORNADA_ANTIGA;
+      if(base === 480 && !Storage.get('bancoHoras.jornadaMantida')) base = JORNADA_ANTIGA;
+      jornadas = [{ de: INICIO_TEMPOS, min: base }];
+      if(base === JORNADA_ANTIGA) jornadas.push({ de: JORNADA_NOVA_DE, min: JORNADA_NOVA });
+    }
+    return {
+      migrou,
+      config: {
+        jornadas,
+        entradaPrev: horaValida(c.entradaPrev) ? c.entradaPrev : TURNOS[0],
+        tolerancia: Number.isInteger(c.tolerancia) && c.tolerancia >= 0 && c.tolerancia <= 60 ? c.tolerancia : 5
+      }
+    };
+  }
+
+  // Regrava a jornada dos registros a partir de uma data
+  function reaplicarJornada(regs, de){
+    regs.forEach(r => { if(r.data >= de) r.esperado = jornadaDe(r.data); });
+  }
+
+  function aplicarDados(dados){
+    const n = normalizarConfig(dados.config);
+    config = n.config;
+    registros = dados.registros.filter(x => x && dataValida(x.data)).map(normalizarRegistro);
+    if(n.migrou) reaplicarJornada(registros, JORNADA_NOVA_DE);
+    ultimoSalvo = dados._savedAt || 0;
   }
 
   /* ---------------- Persistência ---------------- */
   function persistir(){
     if(!Storage.disponivel()) throw new Error('Nenhum armazenamento disponível');
-    const payload = { _savedAt: Date.now(), registros: registros, config: config };
+    gravacaoPendente = true;
+    const payload = { _savedAt: Math.max(Date.now(), ultimoSalvo + 1), registros: registros, config: config };
     const json = JSON.stringify(payload);
     const ok = Storage.set(LS_DADOS, json);
     Storage.set(LS_REG, JSON.stringify(registros));
@@ -937,14 +1023,39 @@
     if(!v) throw new Error('Verificação falhou: nada foi lido de volta');
     const parsed = JSON.parse(v);
     if(!parsed || parsed._savedAt !== payload._savedAt) throw new Error('Verificação falhou: timestamp divergente');
+    ultimoSalvo = payload._savedAt;
+    gravacaoPendente = false;
     return true;
+  }
+
+  // Traz para a memória o que outra aba gravou depois da nossa última leitura
+  function sincronizar(){
+    if(gravacaoPendente) return false;
+    let p = null;
+    try{ p = JSON.parse(Storage.getFromLayer('ls', LS_DADOS)); }catch(e){}
+    if(!p || !Array.isArray(p.registros) || !(p._savedAt > ultimoSalvo)) return false;
+    aplicarDados(p);
+    editandoId = (registros.find(r => r.data === $('data').value) || {}).id || null;
+    return true;
+  }
+  function sincronizarTela(){
+    if(!sincronizar()) return;
+    preencherConfig();
+    if(!formSujo) carregarDiaNoForm();
+    render();
+  }
+
+  function atualizarStatusForm(){
+    if(gravacaoPendente || !Storage.disponivel()) return;
+    if(formSujo) setStatusSalvo('● Alterações não salvas', 'salvando');
+    else setStatusSalvo(Storage.lsOK ? '✓ Tudo salvo' : '✓ Salvo (sessão)');
   }
 
   function persistirComStatus(){
     setStatusSalvo('💾 Salvando...', 'salvando');
     try{
       persistir();
-      setTimeout(() => setStatusSalvo('✓ Salvo automaticamente'), 250);
+      setTimeout(atualizarStatusForm, 250);
       return true;
     }catch(err){
       setStatusSalvo('⚠ Falha ao salvar', 'erro');
@@ -975,7 +1086,7 @@
       });
       setStatusSalvo('✓ Salvo (sessão)', 'ok');
     } else {
-      setStatusSalvo('✓ Salvo automaticamente', 'ok');
+      setStatusSalvo('✓ Tudo salvo');
     }
 
     const candidatos = [];
@@ -992,42 +1103,15 @@
     if(candidatos.length){
       candidatos.sort((a,b) => b.ts - a.ts);
       const melhor = candidatos[0];
-      registros = melhor.dados.registros
-        .filter(x => x && typeof x.data === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(x.data))
-        .map(normalizarRegistro);
-      if(melhor.dados.config) config = Object.assign(config, melhor.dados.config);
+      aplicarDados(melhor.dados);
       console.log('[BancoHoras] Carregados ' + registros.length + ' registros da camada "' + melhor.layer + '"');
     } else {
-      try{
-        const raw = Storage.get(LS_REG);
-        const r = raw ? JSON.parse(raw) : null;
-        if(Array.isArray(r)){
-          registros = r.filter(x => x && typeof x.data === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(x.data)).map(normalizarRegistro);
-        }
-      }catch(e){ registros = []; }
-
-      try{
-        const raw = Storage.get(LS_CFG);
-        const c = raw ? JSON.parse(raw) : null;
-        if(c && typeof c === 'object'){
-          config = {
-            jornada: typeof c.jornada === 'number' ? c.jornada : JORNADA_PADRAO,
-            entradaPrev: c.entradaPrev || '08:00',
-            saidaPrev: c.saidaPrev || '17:00'
-          };
-        }
-      }catch(e){}
+      let regs = null, cfg = null;
+      try{ regs = JSON.parse(Storage.get(LS_REG)); }catch(e){}
+      try{ cfg = JSON.parse(Storage.get(LS_CFG)); }catch(e){}
+      aplicarDados({ registros: Array.isArray(regs) ? regs : [], config: cfg });
 
       if(registros.length){ try{ persistir(); }catch(e){} }
-    }
-
-    // Garante jornada padrão nova (08h48) se não houver nada salvo
-    if(!config.jornada || config.jornada === 480){
-      // Mantém o que o usuário tinha se for diferente de 480; caso contrário, atualiza para novo padrão
-      // (Só atualiza se era o padrão antigo)
-      if(config.jornada === 480 && !localStorage.getItem('bancoHoras.jornadaMantida')){
-        config.jornada = JORNADA_PADRAO;
-      }
     }
 
     let tema = null;
@@ -1077,40 +1161,135 @@
   }
 
   /* ---------------- Alertas ---------------- */
-  let timerAlerta = null, timerSaldo = null;
+  const MODAIS = {
+    alertaGif: 'btnFecharAlerta', alertaSaida: 'btnSaidaOk', alertaBigBrain: 'btnBigBrainOk',
+    alertaSaldo: 'btnSaldoOk', alertaSucesso: 'btnSucessoOk', alertaFechamento: 'btnFechamentoOk'
+  };
+  const filaModais = [];
+  let modalAberto = null, focoAnterior = null;
+  let timerAlerta = null, alertaPendente = null;
 
-  function fecharTodosModais(){
-    ['alertaGif','alertaBigBrain','alertaSaldo','alertaSucesso','alertaFechamento'].forEach(id => {
-      const el = $(id); if(el) el.classList.add('oculto');
-    });
+  // Um pop-up por vez: os demais esperam na fila em vez de se sobrepor
+  function abrirModal(id, textoId, html, tituloId, titulo){
+    filaModais.push({ id, textoId, html, tituloId, titulo });
+    proximoModal();
   }
-  function abrirModal(id, textoId, html){
-    fecharTodosModais();
-    const t = $(textoId); if(t) t.innerHTML = html;
-    const m = $(id); if(m) m.classList.remove('oculto');
+  function proximoModal(){
+    if(modalAberto || !filaModais.length) return;
+    const m = filaModais.shift();
+    modalAberto = m.id;
+    $(m.textoId).innerHTML = m.html;
+    if(m.tituloId) $(m.tituloId).textContent = m.titulo;
+    focoAnterior = document.activeElement;
+    $(m.id).classList.remove('oculto');
+    $(MODAIS[m.id]).focus();
   }
+  function fecharModal(){
+    if(!modalAberto) return;
+    $(modalAberto).classList.add('oculto');
+    modalAberto = null;
+    if(focoAnterior && focoAnterior.focus) focoAnterior.focus();
+    proximoModal();
+  }
+  Object.keys(MODAIS).forEach(id => $(MODAIS[id]).addEventListener('click', fecharModal));
+  document.addEventListener('keydown', e => { if(e.key === 'Escape') fecharModal(); });
+
+  // Espera a pessoa terminar de digitar; só o último valor gera alerta
   function agendarAlerta(fn){
-    if(timerAlerta) clearTimeout(timerAlerta);
-    timerAlerta = setTimeout(() => { timerAlerta = null; fn(); }, ATRASO_ALERTA);
+    cancelarAlerta();
+    alertaPendente = fn;
+    timerAlerta = setTimeout(dispararAlertaPendente, ATRASO_ALERTA);
   }
-  function agendarAlertaSaldo(fn){
-    if(timerSaldo) clearTimeout(timerSaldo);
-    timerSaldo = setTimeout(() => { timerSaldo = null; fn(); }, ATRASO_ALERTA);
+  function cancelarAlerta(){
+    clearTimeout(timerAlerta);
+    alertaPendente = null;
   }
-  function mostrarModal(id, textoId, html){ agendarAlerta(() => abrirModal(id, textoId, html)); }
-  function mostrarModalBigBrain(html){ agendarAlerta(() => abrirModal('alertaBigBrain', 'textoBigBrain', html)); }
+  function dispararAlertaPendente(){
+    const fn = alertaPendente;
+    cancelarAlerta();
+    if(fn) fn();
+  }
+
+  /* ---------------- Notificações do sistema operacional ---------------- */
+  const temNotificacao = 'Notification' in window && window.isSecureContext;
+  const semHtml = html => html.replace(/<br\s*\/?>/g, '\n').replace(/<[^>]+>/g, '');
+
+  function notificarSistema(titulo, html, tag){
+    if(!temNotificacao || Notification.permission !== 'granted') return false;
+    try{
+      const n = new Notification(titulo, { body: semHtml(html), tag: tag, renotify: true, requireInteraction: true });
+      n.onclick = () => { window.focus(); n.close(); };
+      return true;
+    }catch(e){ console.error('[BancoHoras] Notificação falhou:', e); return false; }
+  }
+
+  function atualizarFaixaAlertas(){
+    const estado = temNotificacao ? Notification.permission : 'indisponivel';
+    const textos = {
+      granted: 'Alertas na máquina <b>ativados</b>. Mantenha o site aberto; pode ficar minimizado.',
+      default: '<b>Ative os alertas na máquina</b> para ser avisado de atrasos e da hora de sair mesmo com o site minimizado.',
+      denied: '<b>Alertas bloqueados neste navegador.</b> Clique no ícone ao lado do endereço do site, permita Notificações e recarregue a página.',
+      indisponivel: 'Este navegador não permite alertas na máquina neste endereço. Os avisos aparecem só dentro do site.'
+    };
+    $('textoAlertas').innerHTML = textos[estado];
+    $('faixaAlertas').classList.toggle('ativo', estado === 'granted');
+    $('faixaAlertas').classList.toggle('bloqueado', estado === 'denied');
+    $('btnAtivarAlertas').classList.toggle('oculto', estado !== 'default');
+    $('btnTestarAlertas').classList.toggle('oculto', estado !== 'granted');
+  }
+  function testarAlerta(){
+    if(!notificarSistema('🔔 Alertas funcionando', 'Você será avisado de atrasos e da hora de sair.', 'bh-teste'))
+      alert('O navegador não conseguiu mostrar a notificação.');
+  }
+  $('btnAtivarAlertas').addEventListener('click', async () => {
+    try{ await Notification.requestPermission(); }catch(e){}
+    atualizarFaixaAlertas();
+    if(Notification.permission === 'granted') testarAlerta();
+  });
+  $('btnTestarAlertas').addEventListener('click', testarAlerta);
+
+  /* ---------------- Aviso da hora de sair ---------------- */
+  // Se o formulário está no dia de hoje, vale o que está nele; senão, o que foi salvo
+  function registroDeHoje(){
+    const hoje = hojeISO();
+    if($('data').value === hoje) return lerForm();
+    return registros.find(r => r.data === hoje) || null;
+  }
+  function verificarHoraDeSair(){
+    const r = registroDeHoje();
+    if(!r || !r.entrada || r.saida || r.folga || r.atestado || isFimDeSemana(r.data)) return;
+    const alvo = saidaPrevistaMin(r);
+    const agora = new Date();
+    const falta = alvo - (agora.getHours() * 60 + agora.getMinutes());
+    if(falta > AVISO_SAIDA_MIN || falta < -LIMITE_AVISO_MIN) return;
+
+    // Cada etapa avisa uma vez por horário; se as batidas mudarem a saída, avisa de novo
+    const etapa = falta > 0 ? 'antes' : 'hora';
+    const chave = r.data + '|' + alvo + '|';
+    const ultimo = Storage.get(LS_SAIDA);
+    if(ultimo === chave + etapa || ultimo === chave + 'hora') return;
+    Storage.set(LS_SAIDA, chave + etapa);
+
+    const hora = minParaHhmm(alvo % 1440);
+    const titulo = falta > 0 ? '⏳ Sua saída é às ' + hora : falta === 0 ? '🏁 Hora de sair!' : '🏁 Sua hora de sair já passou';
+    const html = falta > 0
+      ? 'Faltam <strong>' + falta + ' min</strong> para o fim da sua jornada.'
+      : 'Sua jornada terminou às <strong>' + hora + '</strong>. Lembre-se de bater e registrar a saída.';
+    notificarSistema(titulo, html, 'bh-saida');
+    abrirModal('alertaSaida', 'textoSaida', html, 'tituloSaida', titulo);
+  }
 
   function verificarAvisoFechamento(){
     const dias = diasAteFechamento();
-    if(dias !== 1 && dias !== 2) return;
+    if(dias < 0 || dias > 2) return;
     const hoje = hojeISO();
     let ultimo = null;
     try{ ultimo = Storage.get(LS_AVISO); }catch(e){}
     if(ultimo === hoje) return;
     try{ Storage.set(LS_AVISO, hoje); }catch(e){}
     const { fim } = calcularPeriodoPonto();
-    const quando = (dias === 1) ? 'Falta <strong>1 dia</strong>' : 'Faltam <strong>2 dias</strong>';
-    mostrarModal('alertaFechamento', 'textoFechamento',
+    const quando = (dias === 0) ? '<strong>Hoje</strong> é o último dia' : (dias === 1) ? 'Falta <strong>1 dia</strong>' : 'Faltam <strong>2 dias</strong>';
+    abrirModal('alertaFechamento', 'textoFechamento',
       quando + ' para o fechamento do ponto (<strong>' + fmtDataObj(fim) + '</strong>).<br><br>' +
       'Confira seus lançamentos e garanta que nenhum dia ficou pela metade. 😉');
   }
@@ -1139,22 +1318,29 @@
   atualizarRelogio();
 
   /* ---------------- Previsão ---------------- */
+  function lerForm(){
+    const iso = $('data').value;
+    const salvo = registros.find(x => x.data === iso);
+    const r = { data: iso, folga: $('folga').checked, atestado: $('atestado').checked, esperado: salvo ? salvo.esperado : 0 };
+    CAMPOS_HORA.forEach(c => { r[c] = $(c).value || null; });
+    return r;
+  }
+  function duracaoAlmoco(r){
+    if(!r.saidaAlmoco || !r.voltaAlmoco) return null;
+    const d = hhmmParaMin(r.voltaAlmoco) - hhmmParaMin(r.saidaAlmoco);
+    return d < 0 ? d + 1440 : d;
+  }
+  // Entrada + jornada + almoço, em minutos desde 00:00 do dia da entrada
+  function saidaPrevistaMin(r){
+    const almoco = duracaoAlmoco(r);
+    return hhmmParaMin(r.entrada) + esperadoEfetivo(r) +
+      (almoco === null || batidasInvalidas(r) ? ALMOCO_PADRAO : almoco);
+  }
   function calcularSaidaPrevista(){
-    const entrada = $('entrada').value;
-    if(!entrada) return null;
-    const saidaAlmoco = $('saidaAlmoco').value;
-    const voltaAlmoco = $('voltaAlmoco').value;
-    let durAlmoco = 60;
-    if(saidaAlmoco && voltaAlmoco){
-      let d = hhmmParaMin(voltaAlmoco) - hhmmParaMin(saidaAlmoco);
-      if(d < 0) d += 1440;
-      if(d > 0) durAlmoco = d;
-    }
-    const totalMin = hhmmParaMin(entrada) + config.jornada + durAlmoco;
-    return {
-      hhmm: minParaHhmm(((totalMin % 1440) + 1440) % 1440),
-      duracaoAlmoco: durAlmoco, jornada: config.jornada
-    };
+    const r = lerForm();
+    if(!r.entrada) return null;
+    const total = saidaPrevistaMin(r), jornada = esperadoEfetivo(r);
+    return { hhmm: minParaHhmm(total % 1440), jornada, duracaoAlmoco: total - jornada - hhmmParaMin(r.entrada) };
   }
 
   function atualizarPrevisao(){
@@ -1163,7 +1349,7 @@
     if(!box || !valEl || !detEl || !rotEl) return;
 
     const iso = $('data').value;
-    const ehSab = isSabado(iso);
+    const fds = nomeFimDeSemana(iso);
     const ehAtestado = $('atestado').checked;
 
     box.classList.remove('sabado','atestado','semAlmoco');
@@ -1185,10 +1371,10 @@
       return;
     }
 
-    if(ehSab){
+    if(fds){
       box.classList.remove('inativo');
       box.classList.add('sabado');
-      rotEl.textContent = 'Sábado';
+      rotEl.textContent = fds === 'domingo' ? 'Domingo' : 'Sábado';
       valEl.textContent = 'Livre';
       detEl.innerHTML = 'Toda hora trabalhada será <strong>banco de horas</strong>';
       return;
@@ -1214,8 +1400,8 @@
 
     if(semAlmoco){
       box.classList.add('semAlmoco');
-      valEl.textContent = 'Máx ' + minParaHhmm(config.jornada);
-      detEl.innerHTML = 'Sem batida de almoço: máx <strong>' + minParaHhmm(config.jornada) + '</strong> ' +
+      valEl.textContent = 'Máx ' + minParaHhmm(p.jornada);
+      detEl.innerHTML = 'Sem batida de almoço: máx <strong>' + minParaHhmm(p.jornada) + '</strong> ' +
         '(não gera horas positivas)';
       return;
     }
@@ -1239,10 +1425,9 @@
     for(let d = 1; d <= diasNoMes; d++){
       const iso = calAno + '-' + pad(calMes + 1) + '-' + pad(d);
       const reg = registros.find(r => r.data === iso);
-      const ehSab = new Date(calAno, calMes, d).getDay() === DIA_SABADO;
 
       let cls = 'cal-dia';
-      if(ehSab) cls += ' sabado';
+      if(isFimDeSemana(iso)) cls += ' sabado';
       if(reg){
         if(reg.atestado) cls += ' atestado';
         else if(reg.folga) cls += ' folga';
@@ -1262,49 +1447,50 @@
   $('calNext').addEventListener('click', () => {
     calMes++; if(calMes > 11){ calMes = 0; calAno++; } renderCalendario();
   });
-  $('calHoje').addEventListener('click', () => {
-    const h = new Date();
-    calAno = h.getFullYear(); calMes = h.getMonth();
-    $('data').value = hojeISO();
+  // Abre um dia no formulário e leva o calendário para o mês dele
+  function selecionarDia(iso){
+    $('data').value = iso;
+    calAno = Number(iso.slice(0, 4)); calMes = Number(iso.slice(5, 7)) - 1;
     carregarDiaNoForm(); renderCalendario();
-  });
+  }
+  $('calHoje').addEventListener('click', () => selecionarDia(hojeISO()));
   $('calGrid').addEventListener('click', e => {
     const btn = e.target.closest('button.cal-dia');
     if(!btn || !btn.dataset.data) return;
-    $('data').value = btn.dataset.data;
-    carregarDiaNoForm(); renderCalendario();
+    selecionarDia(btn.dataset.data);
     const rect = $('form').getBoundingClientRect();
     if(rect.top < 0 || rect.top > window.innerHeight) window.scrollTo({ top: 0, behavior: 'smooth' });
   });
 
   /* ---------------- Formulário ---------------- */
   function limparAlertas(){
+    cancelarAlerta();
     alertasMostrados = {};
     document.querySelectorAll('#form input[type=time]').forEach(i => {
       i.classList.remove('divergente','correto','antecipado');
     });
   }
+  let batidasGuardadas = null;
   function atualizarDisableForm(){
-    // Atestado ou folga desabilita/limpa campos de batida
+    // Folga/atestado bloqueia as batidas; desmarcar devolve o que estava digitado
     const bloqueado = $('atestado').checked || $('folga').checked;
-    ['entrada','saidaAlmoco','voltaAlmoco','saida'].forEach(id => {
-      const el = $(id);
-      el.disabled = bloqueado;
-      if(bloqueado) el.value = '';
-    });
-    // Declaração é habilitada, mas se atestado/folga estiver marcado, limpa
-    ['declaracaoInicio','declaracaoFim'].forEach(id => {
-      const el = $(id);
-      el.disabled = bloqueado;
-      if(bloqueado) el.value = '';
-    });
-    const dbox = $('declaracaoBox');
-    if(dbox) dbox.classList.toggle('oculto-box', bloqueado);
+    if(bloqueado && !batidasGuardadas){
+      batidasGuardadas = {};
+      CAMPOS_HORA.forEach(c => { batidasGuardadas[c] = $(c).value; $(c).value = ''; });
+    } else if(!bloqueado && batidasGuardadas){
+      CAMPOS_HORA.forEach(c => { $(c).value = batidasGuardadas[c]; });
+      batidasGuardadas = null;
+    }
+    CAMPOS_HORA.forEach(c => { $(c).disabled = bloqueado; });
+    $('declaracaoBox').classList.toggle('oculto-box', bloqueado);
   }
 
   function carregarDiaNoForm(){
     const iso = $('data').value;
     if(!iso) return;
+    batidasGuardadas = null;
+    formSujo = false;
+    atualizarStatusForm();
     const r = registros.find(x => x.data === iso);
     if(r){
       editandoId = r.id;
@@ -1318,7 +1504,7 @@
       $('declaracaoFim').value    = r.declaracaoFim || '';
       $('folga').checked     = !!r.folga;
       $('atestado').checked  = !!r.atestado;
-      $('tituloForm').textContent = 'Editando ' + fmtData(iso) + (isSabado(iso) ? ' (sábado)' : '');
+      $('tituloForm').textContent = 'Editando ' + fmtData(iso) + (isFimDeSemana(iso) ? ' (' + nomeFimDeSemana(iso) + ')' : '');
       $('btnSalvar').textContent = 'Salvar alterações';
       $('btnExcluir').classList.remove('oculto');
     } else {
@@ -1330,7 +1516,7 @@
       });
       $('folga').checked = false;
       $('atestado').checked = false;
-      $('tituloForm').textContent = 'Novo lançamento' + (isSabado(iso) ? ' (sábado)' : '');
+      $('tituloForm').textContent = 'Novo lançamento' + (isFimDeSemana(iso) ? ' (' + nomeFimDeSemana(iso) + ')' : '');
       $('btnSalvar').textContent = 'Salvar lançamento';
       $('btnExcluir').classList.add('oculto');
     }
@@ -1341,45 +1527,69 @@
     marcarCorretos();
   }
 
-  function marcarCorretos(){
-    const entrada = $('entrada').value, saida = $('saida').value;
-    const saidaAlmoco = $('saidaAlmoco').value, voltaAlmoco = $('voltaAlmoco').value;
-    const iso = $('data').value;
-    const ehSab = isSabado(iso);
-    const ehAtestado = $('atestado').checked;
-    const ehFolga = $('folga').checked;
+  // Compara as batidas do formulário com o previsto.
+  // Devolve, por campo: { cls, tipo, min, html }
+  function avaliarBatidas(){
+    const r = lerForm(), res = {};
+    if(r.folga || r.atestado || isFimDeSemana(r.data)) return res;
+    const tol = config.tolerancia;
+    const dur = min => minParaHhmm(min);
 
-    const entradaEl = $('entrada'), saidaEl = $('saida');
-    entradaEl.classList.remove('correto','antecipado','divergente');
-    saidaEl.classList.remove('correto','antecipado','divergente');
-
-    if(ehSab || ehAtestado || ehFolga) return;
-
-    if(entrada && config.entradaPrev && entrada === config.entradaPrev){
-      entradaEl.classList.add('correto');
-    }
-    if(saida && config.saidaPrev){
-      const minSaida = hhmmParaMin(saida);
-      const minPrev  = hhmmParaMin(config.saidaPrev);
-      if(saida === config.saidaPrev){
-        saidaEl.classList.add('correto');
-      } else if(minSaida < minPrev && calcularSaldoTotal() > 0){
-        saidaEl.classList.add('antecipado');
-      }
+    if(r.entrada){
+      const dif = hhmmParaMin(r.entrada) - hhmmParaMin(config.entradaPrev);
+      if(Math.abs(dif) <= tol) res.entrada = { cls: 'correto' };
+      else res.entrada = {
+        cls: 'divergente', tipo: dif > 0 ? 'atraso' : 'fora', min: dif,
+        html: 'Entrada: <strong>' + r.entrada + '</strong> (previsto ' + config.entradaPrev + '), <strong>' +
+              dur(dif) + '</strong> ' + (dif > 0 ? 'de atraso.' : 'antes do horário.')
+      };
     }
 
-    if(saidaAlmoco && voltaAlmoco){
-      const dur = hhmmParaMin(voltaAlmoco) - hhmmParaMin(saidaAlmoco);
-      const ok = Math.abs(dur) === 60 || Math.abs(dur) === (1440 - 60);
-      [saidaAlmoco, voltaAlmoco].forEach(id => {
-        const el = $(id);
-        if(ok){ el.classList.add('correto'); el.classList.remove('divergente'); }
-        else el.classList.remove('correto');
-      });
+    const almoco = duracaoAlmoco(r);
+    const almocoInvertido = almoco !== null && almoco > 720;
+    if(almocoInvertido){
+      res.voltaAlmoco = res.saidaAlmoco = { cls: 'divergente', tipo: 'fora', html: 'A volta do almoço está <strong>antes</strong> da saída. Confira os horários.' };
+    } else if(almoco !== null){
+      const dif = almoco - ALMOCO_PADRAO;
+      res.voltaAlmoco = res.saidaAlmoco = Math.abs(dif) <= tol ? { cls: 'correto' } : {
+        cls: 'divergente', tipo: dif > 0 ? 'atraso' : 'fora', min: dif,
+        html: 'Almoço: <strong>' + dur(almoco) + '</strong> (previsto 01:00)' +
+              (dif > 0 ? ', <strong>' + dur(dif) + '</strong> de atraso na volta.' : '.')
+      };
     }
+
+    if(r.saida && r.entrada && !almocoInvertido){
+      const alvo = saidaPrevistaMin(r);
+      const dif = linhaDoTempo(r).t.saida - alvo;
+      const previsto = ' (previsto ' + minParaHhmm(alvo % 1440) + ')';
+      const saldo = calcularSaldoTotal(r.data);
+      if(Math.abs(dif) <= tol) res.saida = { cls: 'correto' };
+      else if(dif < 0 && saldo > 0) res.saida = {
+        cls: 'antecipado', tipo: 'credito',
+        html: 'Seu banco de horas está <strong class="pos">POSITIVO: ' + fmtSaldo(saldo) + '</strong>.<br><br>' +
+              'Saída antecipada de <strong>' + dur(dif) + '</strong>' + previsto + '. O crédito acumulado será usado. 🧠'
+      };
+      else res.saida = {
+        cls: 'divergente', tipo: 'fora',
+        html: 'Saída: <strong>' + r.saida + '</strong>' + previsto + ', <strong>' + dur(dif) + '</strong> ' +
+              (dif > 0 ? 'depois do horário.' : 'antes do horário.')
+      };
+    }
+    return res;
   }
 
-  $('data').addEventListener('change', () => { carregarDiaNoForm(); renderCalendario(); });
+  function marcarCorretos(){
+    const res = avaliarBatidas();
+    ORDEM.forEach(c => {
+      $(c).classList.remove('correto','antecipado','divergente');
+      if(res[c]) $(c).classList.add(res[c].cls);
+    });
+    return res;
+  }
+
+  $('data').addEventListener('change', () => {
+    if($('data').value) selecionarDia($('data').value);
+  });
   $('saidaAlmoco').addEventListener('change', function(){
     if(this.value && !$('voltaAlmoco').value){
       const [h, m] = this.value.split(':').map(Number);
@@ -1399,145 +1609,65 @@
 
   /* ---------------- Verifica sucesso ---------------- */
   function verificarSucesso(){
-    const iso = $('data').value;
-    if(isSabado(iso) || $('atestado').checked || $('folga').checked){ estadoSucessoAnterior = false; return; }
-
-    const entrada = $('entrada').value, saida = $('saida').value;
-    const saidaAlmoco = $('saidaAlmoco').value, voltaAlmoco = $('voltaAlmoco').value;
-    if(!entrada || !saidaAlmoco || !voltaAlmoco || !saida){ estadoSucessoAnterior = false; return; }
-    if(entrada !== config.entradaPrev || saida !== config.saidaPrev){ estadoSucessoAnterior = false; return; }
-    const dur = hhmmParaMin(voltaAlmoco) - hhmmParaMin(saidaAlmoco);
-    if(Math.abs(dur) !== 60 && Math.abs(dur) !== (1440 - 60)){ estadoSucessoAnterior = false; return; }
-    if(!estadoSucessoAnterior){
-      mostrarModal('alertaSucesso', 'textoSucesso',
-        'Entrada <strong>' + entrada + '</strong> · Saída almoço <strong>' + saidaAlmoco + '</strong> · ' +
-        'Volta <strong>' + voltaAlmoco + '</strong> · Saída <strong>' + saida + '</strong><br><br>' +
-        'Todos os horários conferem com o previsto e o almoço tem exatamente 1 hora. 🎉');
+    const res = avaliarBatidas();
+    const ok = ORDEM.every(c => res[c] && res[c].cls === 'correto');
+    if(ok && !estadoSucessoAnterior){
+      const r = lerForm();
+      agendarAlerta(() => abrirModal('alertaSucesso', 'textoSucesso',
+        'Entrada <strong>' + r.entrada + '</strong> · Saída almoço <strong>' + r.saidaAlmoco + '</strong> · ' +
+        'Volta <strong>' + r.voltaAlmoco + '</strong> · Saída <strong>' + r.saida + '</strong><br><br>' +
+        'Todos os horários conferem com o previsto' +
+        (config.tolerancia ? ' (tolerância de ' + config.tolerancia + ' min)' : '') + '. 🎉'));
     }
-    estadoSucessoAnterior = true;
+    estadoSucessoAnterior = ok;
   }
 
   /* ---------------- Alertas em tempo real ---------------- */
+  function alertarBatida(campo, a){
+    const chave = campo + ':' + $(campo).value;
+    if(alertasMostrados[chave]) return;
+    alertasMostrados[chave] = true;
+    if(a.tipo === 'credito'){ abrirModal('alertaBigBrain', 'textoBigBrain', a.html); return; }
+
+    let titulo = '⏰ Horário fora do previsto!', html = a.html;
+    if(a.tipo === 'atraso'){
+      titulo = campo === 'entrada' ? '⏰ Atraso na entrada!' : '⏰ Atraso na volta do almoço!';
+      const p = calcularSaidaPrevista();
+      if(p && !$('saida').value) html += '<br>Nova saída prevista: <strong>' + p.hhmm + '</strong>.';
+      // Corrigir um dia passado não é atraso acontecendo agora
+      if($('data').value === hojeISO()) notificarSistema(titulo, html, 'bh-atraso');
+    }
+    abrirModal('alertaGif', 'textoAlerta', html, 'tituloAlerta', titulo);
+  }
+
   document.querySelectorAll('#form input[type=time]').forEach(inp => {
     inp.addEventListener('input', atualizarPrevisao);
     inp.addEventListener('change', function(){
-      const campo = this.id, valor = this.value;
+      cancelarAlerta();
       atualizarPrevisao();
-      if(!valor){
-        this.classList.remove('divergente','correto','antecipado');
-        marcarCorretos(); verificarSucesso(); return;
-      }
-
-      // Declaração não dispara alertas de horário fora do previsto
-      if(campo === 'declaracaoInicio' || campo === 'declaracaoFim'){
-        return;
-      }
-
-      const ehSab = isSabado($('data').value);
-      const ehAtestado = $('atestado').checked;
-      const ehFolga = $('folga').checked;
-
-      // Sábado, atestado ou folga → sem checagem de horário previsto
-      if(ehSab || ehAtestado || ehFolga){
-        this.classList.remove('divergente','correto','antecipado');
-        verificarSucesso();
-        return;
-      }
-
-      const chave = campo + ':' + valor;
-      const detalhes = [];
-      let bigBrain = null;
-
-      if(campo === 'entrada' && config.entradaPrev && valor !== config.entradaPrev){
-        detalhes.push('Entrada: <strong>' + valor + '</strong> (previsto ' + config.entradaPrev + ')');
-        this.classList.add('divergente');
-        this.classList.remove('correto','antecipado');
-      } else if(campo === 'saida' && config.saidaPrev && valor !== config.saidaPrev){
-        const minSaida = hhmmParaMin(valor);
-        const minPrev  = hhmmParaMin(config.saidaPrev);
-        const saidaAntecipada = minSaida < minPrev;
-        const saldoAtual = calcularSaldoTotal();
-
-        if(saidaAntecipada && saldoAtual > 0){
-          this.classList.remove('divergente','correto');
-          this.classList.add('antecipado');
-          bigBrain = { saldo: saldoAtual, diferenca: minPrev - minSaida };
-        } else {
-          detalhes.push('Saída: <strong>' + valor + '</strong> (previsto ' + config.saidaPrev + ')');
-          this.classList.add('divergente');
-          this.classList.remove('correto','antecipado');
-        }
-      } else if(campo === 'entrada' || campo === 'saida'){
-        this.classList.remove('divergente','antecipado');
-        this.classList.add('correto');
-      }
-
-      if(campo === 'voltaAlmoco' && $('saidaAlmoco').value){
-        const dur = hhmmParaMin(valor) - hhmmParaMin($('saidaAlmoco').value);
-        if(Math.abs(dur) !== 60 && Math.abs(dur) !== (1440 - 60)){
-          detalhes.push('Almoço: <strong>' + minParaHhmm(Math.abs(dur)) + '</strong> (esperado 01:00)');
-          this.classList.add('divergente'); this.classList.remove('correto');
-          $('saidaAlmoco').classList.add('divergente'); $('saidaAlmoco').classList.remove('correto');
-        } else {
-          this.classList.remove('divergente'); this.classList.add('correto');
-          $('saidaAlmoco').classList.add('correto'); $('saidaAlmoco').classList.remove('divergente');
-        }
-      }
-      if(campo === 'saidaAlmoco' && $('voltaAlmoco').value){
-        const dur = hhmmParaMin($('voltaAlmoco').value) - hhmmParaMin(valor);
-        if(Math.abs(dur) !== 60 && Math.abs(dur) !== (1440 - 60)){
-          detalhes.push('Almoço: <strong>' + minParaHhmm(Math.abs(dur)) + '</strong> (esperado 01:00)');
-          this.classList.add('divergente'); this.classList.remove('correto');
-          $('voltaAlmoco').classList.add('divergente'); $('voltaAlmoco').classList.remove('correto');
-        } else {
-          this.classList.remove('divergente'); this.classList.add('correto');
-          $('voltaAlmoco').classList.add('correto'); $('voltaAlmoco').classList.remove('divergente');
-        }
-      }
-
-      if(bigBrain){
-        if(!alertasMostrados[chave]){
-          alertasMostrados[chave] = true;
-          $('alertaSucesso').classList.add('oculto');
-          $('alertaGif').classList.add('oculto');
-          const html =
-            'Seu banco de horas está <strong class="pos">POSITIVO: ' + fmtSaldo(bigBrain.saldo) + '</strong>.<br><br>' +
-            'Saída antecipada de <strong>' + minParaHhmm(bigBrain.diferenca) + '</strong> — ' +
-            'aproveite o crédito acumulado! 🧠';
-          mostrarModalBigBrain(html);
-        }
+      const res = marcarCorretos();
+      const a = this.value ? res[this.id] : null;
+      if(a && a.tipo){
         estadoSucessoAnterior = false;
-      } else if(detalhes.length){
-        if(!alertasMostrados[chave]){
-          alertasMostrados[chave] = true;
-          $('alertaSucesso').classList.add('oculto');
-          $('alertaBigBrain').classList.add('oculto');
-          mostrarModal('alertaGif', 'textoAlerta', detalhes.join('<br>'));
-        }
-        estadoSucessoAnterior = false;
-      } else {
-        verificarSucesso();
-      }
+        agendarAlerta(() => alertarBatida(this.id, a));
+      } else verificarSucesso();
     });
   });
-
-  $('btnFecharAlerta').addEventListener('click', () => $('alertaGif').classList.add('oculto'));
-  $('btnBigBrainOk').addEventListener('click', () => $('alertaBigBrain').classList.add('oculto'));
-  $('btnSaldoOk').addEventListener('click', () => $('alertaSaldo').classList.add('oculto'));
-  $('btnSucessoOk').addEventListener('click', () => $('alertaSucesso').classList.add('oculto'));
-  $('btnFechamentoOk').addEventListener('click', () => $('alertaFechamento').classList.add('oculto'));
-
-  $('btnNovo').addEventListener('click', () => {
-    $('data').value = hojeISO();
-    carregarDiaNoForm(); renderCalendario();
+  $('form').addEventListener('input', e => {
+    if(e.target.id === 'data') return;
+    formSujo = true;
+    atualizarStatusForm();
   });
+
+  $('btnNovo').addEventListener('click', () => selecionarDia(hojeISO()));
 
   $('btnExcluir').addEventListener('click', () => {
     if(!editandoId) return;
     const r = registros.find(x => x.id === editandoId);
     if(!r) return;
     if(confirm('Excluir o lançamento de ' + fmtData(r.data) + '?')){
-      registros = registros.filter(x => x.id !== editandoId);
+      sincronizar();
+      registros = registros.filter(x => x.data !== r.data);
       try{ persistirComStatus(); }catch(err){ alert('Exclusão NÃO foi salva: ' + err.message); }
       carregarDiaNoForm(); render();
     }
@@ -1545,29 +1675,30 @@
 
   $('folga').addEventListener('change', () => {
     if($('folga').checked) $('atestado').checked = false;
+    cancelarAlerta();
     atualizarDisableForm();
     atualizarPrevisao();
+    marcarCorretos();
     estadoSucessoAnterior = false;
     if(!$('folga').checked) verificarSucesso();
   });
 
   $('atestado').addEventListener('change', () => {
     if($('atestado').checked) $('folga').checked = false;
+    cancelarAlerta();
     atualizarDisableForm();
     atualizarPrevisao();
+    marcarCorretos();
     estadoSucessoAnterior = false;
     if(!$('atestado').checked) verificarSucesso();
   });
 
   /* ---------------- Salvar ---------------- */
   function salvarRegistro(novoReg){
-    if(editandoId && registros.some(r => r.id === editandoId)){
-      const i = registros.findIndex(r => r.id === editandoId);
-      registros[i] = Object.assign({}, novoReg, { id: editandoId });
-    } else {
-      novoReg.id = uid();
-      registros.push(novoReg);
-    }
+    sincronizar();
+    const i = registros.findIndex(r => r.data === novoReg.data);
+    if(i >= 0){ novoReg.id = registros[i].id; registros[i] = novoReg; }
+    else { novoReg.id = uid(); registros.push(novoReg); }
     persistirComStatus();
   }
 
@@ -1577,36 +1708,29 @@
       const iso = $('data').value;
       if(!iso){ alert('Informe uma data.'); return; }
 
-      const ehSab = isSabado(iso);
-      const ehFolga = $('folga').checked;
-      const ehAtestado = $('atestado').checked;
-
-      const novoReg = {
-        data: iso,
-        entrada:     ehFolga || ehAtestado ? null : ($('entrada').value || null),
-        saidaAlmoco: ehFolga || ehAtestado ? null : ($('saidaAlmoco').value || null),
-        voltaAlmoco: ehFolga || ehAtestado ? null : ($('voltaAlmoco').value || null),
-        saida:       ehFolga || ehAtestado ? null : ($('saida').value || null),
-        declaracaoInicio: ehFolga || ehAtestado ? null : ($('declaracaoInicio').value || null),
-        declaracaoFim:    ehFolga || ehAtestado ? null : ($('declaracaoFim').value || null),
-        folga: ehFolga,
-        atestado: ehAtestado,
-        esperado: 0
-      };
-      // Jornada exigida:
-      //  - folga/atestado → 0
-      //  - sábado → 0
-      //  - demais → config.jornada
-      novoReg.esperado = (ehFolga || ehAtestado) ? 0 : (ehSab ? 0 : config.jornada);
-
-      const algumTempo = ORDEM.some(c => novoReg[c]) || (novoReg.declaracaoInicio && novoReg.declaracaoFim);
-      if(!ehFolga && !ehAtestado && !algumTempo){
-        alert('Informe pelo menos um horário, uma declaração, ou marque Folga/Atestado.');
-        return;
+      const novoReg = lerForm();
+      const fds = nomeFimDeSemana(iso);
+      if(!novoReg.folga && !novoReg.atestado){
+        if(!!novoReg.declaracaoInicio !== !!novoReg.declaracaoFim){
+          alert('Preencha o início e o fim da declaração de horas.'); return;
+        }
+        if(!diaTemAlgo(novoReg)){
+          alert('Informe pelo menos um horário, uma declaração, ou marque Folga/Atestado.'); return;
+        }
+        const linha = linhaDoTempo(novoReg);
+        if(linha.invalida){
+          alert('Os horários estão fora de ordem. Confira entrada, almoço e saída.'); return;
+        }
+        const declVira = temDeclaracao(novoReg) && novoReg.declaracaoFim < novoReg.declaracaoInicio;
+        if((linha.viraDia || declVira) &&
+           !confirm('Há um horário menor que o anterior. O período terminou no dia seguinte?')) return;
       }
+      // Dia já lançado mantém a jornada com que foi registrado
+      novoReg.esperado = novoReg.esperado || jornadaDe(iso);
 
+      dispararAlertaPendente();
       salvarRegistro(novoReg);
-      editandoId = (registros.find(r => r.data === iso) || {}).id || null;
+      carregarDiaNoForm();
       render();
 
       // Cálculo de horas extras / banco
@@ -1615,7 +1739,7 @@
         if(novoReg.atestado){ diaAtestado = true; }
         else {
           trab = trabalhadoMin(novoReg);
-          if(ehSab){
+          if(fds){
             sabadoBanco = trab;
             extraNoDia = trab > 0;
           } else if(!novoReg.folga){
@@ -1634,7 +1758,7 @@
         if(diaAtestado){
           html += 'Dia registrado como <strong class="pos">atestado médico</strong>.<br><br>';
         } else if(sabadoBanco > 0){
-          html += 'Sábado trabalhado: <strong class="pos">+' + minParaHhmm(sabadoBanco) + '</strong> ' +
+          html += (fds === 'domingo' ? 'Domingo' : 'Sábado') + ' trabalhado: <strong class="pos">+' + minParaHhmm(sabadoBanco) + '</strong> ' +
                   'adicionadas ao banco de horas! 🎉<br><br>';
         } else if(extraNoDia){
           html += 'Neste lançamento você trabalhou <strong>' + minParaHhmm(trab) + '</strong>, ' +
@@ -1646,7 +1770,7 @@
           html += 'Seu banco de horas está <strong class="neg">NEGATIVO: ' + fmtSaldo(saldoTotal) + '</strong>.<br>' +
                   'Fique atento para compensar essas horas. ⚠️';
         }
-        agendarAlertaSaldo(() => abrirModal('alertaSaldo', 'textoSaldo', html));
+        abrirModal('alertaSaldo', 'textoSaldo', html);
       }
     }catch(err){
       console.error('Erro ao salvar lançamento:', err);
@@ -1655,24 +1779,43 @@
   });
 
   /* ---------------- Configurações ---------------- */
-  ['entradaPrev','saidaPrev'].forEach(id => {
-    $(id).addEventListener('change', () => {
-      config[id] = $(id).value;
-      try{ persistirComStatus(); }catch(err){ alert('Config NÃO foi salva: ' + err.message); }
-      limparAlertas(); marcarCorretos(); verificarSucesso();
-    });
+  function preencherConfig(){
+    const opcoes = TURNOS.includes(config.entradaPrev) ? TURNOS : TURNOS.concat(config.entradaPrev);
+    const jornada = jornadaDe(hojeISO());
+    $('entradaPrev').innerHTML = opcoes.map(h =>
+      '<option value="' + h + '">' + h + ' às ' + minParaHhmm((hhmmParaMin(h) + jornada + ALMOCO_PADRAO) % 1440) + '</option>').join('');
+    $('entradaPrev').value = config.entradaPrev;
+    $('tolerancia').value = config.tolerancia;
+    const atual = config.jornadas[config.jornadas.length - 1];
+    $('jornada').value = minParaHhmm(atual.min);
+    $('jornadaDe').value = atual.de === INICIO_TEMPOS ? '' : atual.de;
+  }
+  function salvarConfig(mudar){
+    sincronizar();
+    mudar();
+    try{ persistirComStatus(); }catch(err){ alert('Configuração NÃO foi salva: ' + err.message); }
+    preencherConfig(); limparAlertas(); atualizarPrevisao(); marcarCorretos(); render();
+  }
+  $('entradaPrev').addEventListener('change', e => {
+    const v = e.target.value;
+    salvarConfig(() => { config.entradaPrev = v; });
   });
-
-  $('jornada').addEventListener('change', e => {
-    if(!e.target.value){ e.target.value = minParaHhmm(config.jornada); return; }
-    config.jornada = hhmmParaMin(e.target.value);
-    registros.forEach(r => {
-      if(r.folga || r.atestado){ r.esperado = 0; return; }
-      r.esperado = isSabado(r.data) ? 0 : config.jornada;
+  $('tolerancia').addEventListener('change', e => {
+    const v = Number(e.target.value);
+    if(e.target.value === '' || !Number.isInteger(v) || v < 0 || v > 60){
+      alert('A tolerância deve ser um número inteiro de 0 a 60 minutos.');
+      e.target.value = config.tolerancia; return;
+    }
+    salvarConfig(() => { config.tolerancia = v; });
+  });
+  $('btnJornada').addEventListener('click', () => {
+    const min = hhmmParaMin($('jornada').value), de = $('jornadaDe').value;
+    if(!min || !de){ alert('Informe a duração da jornada e a data em que ela começa a valer.'); return; }
+    if(!confirm('Aplicar jornada de ' + minParaHhmm(min) + ' a partir de ' + fmtData(de) + '? O saldo dos dias a partir dessa data será recalculado.')) return;
+    salvarConfig(() => {
+      config.jornadas = config.jornadas.filter(j => j.de < de).concat({ de, min });
+      reaplicarJornada(registros, de);
     });
-    try{ localStorage.setItem('bancoHoras.jornadaMantida','1'); }catch(e){}
-    try{ persistirComStatus(); }catch(err){ alert('Jornada NÃO foi salva: ' + err.message); }
-    atualizarPrevisao(); render();
   });
 
   /* ---------------- Render ---------------- */
@@ -1710,11 +1853,12 @@
 
         // Tags
         let tags = '';
-        if(isSabado(r.data)) tags += '<span class="tag sabado">sábado</span>';
+        if(isFimDeSemana(r.data)) tags += '<span class="tag sabado">' + nomeFimDeSemana(r.data) + '</span>';
         if(r.atestado) tags += '<span class="tag atestado">atestado</span>';
         else if(r.folga) tags += '<span class="tag">folga</span>';
-        if(!completo && diaTemAlgo(r)) tags += '<span class="tag andamento">parcial</span>';
-        if(!temPunchAlmoco(r) && somenteEntradaSaida(r) && !r.folga && !r.atestado && !isSabado(r.data)){
+        if(batidasInvalidas(r)) tags += '<span class="tag revisar" title="Horários fora de ordem; o dia não conta no saldo">revisar</span>';
+        else if(!completo && diaTemAlgo(r)) tags += '<span class="tag andamento">parcial</span>';
+        if(somenteEntradaSaida(r) && !r.folga && !r.atestado && !isFimDeSemana(r.data)){
           tags += '<span class="tag semAlmoco">sem almoço</span>';
         }
         if(temDeclaracao(r)) tags += '<span class="tag declaracao">decl.</span>';
@@ -1748,9 +1892,10 @@
       const id = btnExc.dataset.excluir;
       const r = registros.find(x => x.id === id);
       if(r && confirm('Excluir o lançamento de ' + fmtData(r.data) + '?')){
+        sincronizar();
         registros = registros.filter(x => x.id !== id);
         try{ persistirComStatus(); }catch(err){ alert('Exclusão NÃO foi salva: ' + err.message); }
-        if(editandoId === id) carregarDiaNoForm();
+        if($('data').value === r.data) carregarDiaNoForm();
         render();
       }
       return;
@@ -1760,8 +1905,7 @@
       const id = tr.dataset.editar;
       const r = registros.find(x => x.id === id);
       if(!r) return;
-      $('data').value = r.data;
-      carregarDiaNoForm(); renderCalendario();
+      selecionarDia(r.data);
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
   });
@@ -1769,7 +1913,7 @@
   /* ---------------- Backup ---------------- */
   $('btnExportar').addEventListener('click', () => {
     const dados = {
-      app: 'banco-de-horas', versao: 15,
+      app: 'banco-de-horas', versao: 16,
       exportadoEm: new Date().toISOString(),
       config: config, registros: registros
     };
@@ -1791,29 +1935,25 @@
     reader.onload = () => {
       try{
         const dados = JSON.parse(reader.result);
-        const regs = Array.isArray(dados) ? dados : dados.registros;
-        if(!Array.isArray(regs)) throw new Error('formato inválido');
-        if(!confirm('Isso substituirá os registros atuais pelos do arquivo. Continuar?')) return;
+        const lista = Array.isArray(dados) ? dados : dados && dados.registros;
+        if(!Array.isArray(lista)) throw new Error('formato inválido');
+        const porData = new Map();
+        lista.forEach(r => { if(r && dataValida(r.data)) porData.set(r.data, r); });
+        if(!porData.size) throw new Error('nenhum lançamento encontrado');
+        const ignorados = lista.length - porData.size;
+        if(!confirm('O arquivo tem ' + porData.size + ' lançamento(s). Isso substituirá os registros atuais. Continuar?')) return;
 
-        registros = regs.filter(r => r && r.data).map(normalizarRegistro);
-        registros.forEach(r => {
-          if(r.folga || r.atestado){ r.esperado = 0; return; }
-          r.esperado = isSabado(r.data) ? 0 : config.jornada;
-        });
-        if(dados.config){
-          config = {
-            jornada: typeof dados.config.jornada === 'number' ? dados.config.jornada : config.jornada,
-            entradaPrev: dados.config.entradaPrev || config.entradaPrev,
-            saidaPrev: dados.config.saidaPrev || config.saidaPrev
-          };
-          $('jornada').value = minParaHhmm(config.jornada);
-          $('entradaPrev').value = config.entradaPrev;
-          $('saidaPrev').value = config.saidaPrev;
-          try{ localStorage.setItem('bancoHoras.jornadaMantida','1'); }catch(e){}
+        const antes = { registros, config, ultimoSalvo };
+        try{
+          aplicarDados({ registros: [...porData.values()], config: dados.config || config, _savedAt: antes.ultimoSalvo });
+          persistirComStatus();
+        }catch(err){
+          registros = antes.registros; config = antes.config; ultimoSalvo = antes.ultimoSalvo;
+          throw err;
         }
-        persistirComStatus();
-        carregarDiaNoForm(); render();
-        alert('Dados importados com sucesso!');
+        preencherConfig(); carregarDiaNoForm(); render();
+        alert('Dados importados com sucesso!' +
+          (ignorados ? '\n\n' + ignorados + ' item(ns) ignorado(s) por data inválida ou repetida (vale o último de cada data).' : ''));
       }catch(err){
         alert('Arquivo inválido: ' + (err.message || err));
       }
@@ -1832,26 +1972,48 @@
   });
 
   /* ---------------- Redes de segurança ---------------- */
-  function salvarRapido(){
-    try{
-      if(Storage.disponivel()){
-        const payload = JSON.stringify({ _savedAt: Date.now(), registros: registros, config: config });
-        Storage.set(LS_DADOS, payload);
-      }
-    }catch(e){}
+  // Só regrava se a última gravação falhou. Regravar sempre fazia uma aba antiga
+  // apagar o que outra aba tinha salvado.
+  function regravarPendente(){
+    if(!gravacaoPendente) return;
+    try{ persistir(); atualizarStatusForm(); }catch(e){}
   }
-  window.addEventListener('beforeunload', salvarRapido);
-  window.addEventListener('pagehide', salvarRapido);
-  setInterval(salvarRapido, 10000);
+  window.addEventListener('pagehide', regravarPendente);
+  window.addEventListener('beforeunload', e => {
+    regravarPendente();
+    if(formSujo) e.preventDefault();
+  });
+  setInterval(regravarPendente, 10000);
+  window.addEventListener('storage', e => { if(e.key === LS_DADOS) safeCall('sincronizar', sincronizarTela); });
+
+  // Virada do dia com a página aberta
+  let diaAtual = hojeISO();
+  function verificarViradaDoDia(){
+    const hoje = hojeISO();
+    if(hoje === diaAtual) return;
+    const ontem = diaAtual;
+    diaAtual = hoje;
+    preencherConfig();
+    if($('data').value === ontem && !formSujo) selecionarDia(hoje);
+    else renderCalendario();
+    atualizarFaixaPonto();
+    verificarAvisoFechamento();
+  }
+  function tique(){
+    safeCall('virada do dia', verificarViradaDoDia);
+    safeCall('hora de sair', verificarHoraDeSair);
+  }
+  document.addEventListener('visibilitychange', () => {
+    if(document.hidden) return;
+    safeCall('sincronizar', sincronizarTela);
+    atualizarFaixaAlertas();
+    tique();
+  });
 
   /* ---------------- Inicialização ---------------- */
   safeCall('carregar', carregar);
 
-  safeCall('preencher form', () => {
-    $('jornada').value     = minParaHhmm(config.jornada);
-    $('entradaPrev').value = config.entradaPrev || '08:00';
-    $('saidaPrev').value   = config.saidaPrev || '17:00';
-  });
+  safeCall('preencher config', preencherConfig);
 
   safeCall('inicializar calendário', () => {
     const hj = new Date();
@@ -1868,6 +2030,9 @@
   safeCall('atualizar faixa de ponto', atualizarFaixaPonto);
   setInterval(() => safeCall('atualizar faixa (tick)', atualizarFaixaPonto), 60000);
   safeCall('verificar aviso de fechamento', verificarAvisoFechamento);
+  safeCall('faixa de alertas', atualizarFaixaAlertas);
+  tique();
+  setInterval(tique, 5000);
 
   console.log('[BancoHoras] Inicialização concluída. Registros em memória:', registros.length);
 })();
