@@ -574,7 +574,15 @@
         <details class="config-alertas">
           <summary>Testar alertas</summary>
           <button type="button" class="btn" id="btnTestarAlertas">Testar pop-up, som e notificação</button>
+          <button type="button" class="btn oculto" id="btnTestarPrograma">Testar alerta do Windows</button>
         </details>
+      </section>
+
+      <section class="painel oculto" id="painelPrograma">
+        <h2>Alerta do Windows</h2>
+        <p class="nota" style="margin:0 0 12px">Na hora de sair, abre o site na frente das outras janelas, tira o som do mudo e aumenta o volume. Funciona até com o navegador fechado.</p>
+        <a class="btn primario" id="linkPrograma" href="alerta-windows/BancoDeHorasAlerta.exe" download style="display:block;text-align:center;text-decoration:none">Baixar e instalar</a>
+        <p class="nota">Abra o arquivo baixado uma vez. O site avisa quando estiver instalado.</p>
       </section>
 
       <section class="painel">
@@ -610,6 +618,26 @@
     <p id="textoAlerta"></p>
     <div class="acoes" style="justify-content:center">
       <button class="btn primario" id="btnFecharAlerta">Entendi</button>
+    </div>
+  </div>
+</div>
+
+<div id="alertaPermissao" class="modal modal-saldo oculto" role="dialog" aria-modal="true">
+  <div class="modal-conteudo">
+    <h3>🔔 Ative os alertas</h3>
+    <p id="textoPermissao"></p>
+    <div class="acoes" style="justify-content:center">
+      <button class="btn primario" id="btnPermitir">Ativar alertas</button>
+    </div>
+  </div>
+</div>
+
+<div id="alertaPrograma" class="modal modal-sucesso oculto" role="dialog" aria-modal="true">
+  <div class="modal-conteudo">
+    <h3>✅ Alerta do Windows instalado</h3>
+    <p id="textoPrograma"></p>
+    <div class="acoes" style="justify-content:center">
+      <button class="btn primario" id="btnConectar">Conectar e testar</button>
     </div>
   </div>
 </div>
@@ -688,6 +716,8 @@
   const ATRASO_ALERTA  = 1000;
   const LS_SAIDA = 'bancoHoras.avisoSaida.v1';
   const LS_BOASVINDAS = 'bancoHoras.alertasApresentados.v1';
+  const LS_PROGRAMA = 'bancoHoras.programa.v1';        // programa do Windows instalado
+  const LS_PROGRAMA_ENVIO = 'bancoHoras.programaEnvio.v1'; // último horário enviado a ele
   const DURACAO_ALARME = 30; // segundos, se ninguém fechar o pop-up antes
   const JORNADA_ANTIGA   = 528;          // 08h48, até a véspera de JORNADA_NOVA_DE
   const JORNADA_NOVA     = 504;          // 08h24: 08:00→17:24 e 09:00→18:24
@@ -1099,6 +1129,7 @@
     try{
       persistir();
       setTimeout(atualizarStatusForm, 250);
+      safeCall('programa do Windows', sincronizarPrograma);
       return true;
     }catch(err){
       setStatusSalvo('⚠ Falha ao salvar', 'erro');
@@ -1206,7 +1237,8 @@
   /* ---------------- Alertas ---------------- */
   const MODAIS = {
     alertaGif: 'btnFecharAlerta', alertaSaida: 'btnSaidaOk', alertaBigBrain: 'btnBigBrainOk',
-    alertaSaldo: 'btnSaldoOk', alertaSucesso: 'btnSucessoOk', alertaFechamento: 'btnFechamentoOk'
+    alertaSaldo: 'btnSaldoOk', alertaSucesso: 'btnSucessoOk', alertaFechamento: 'btnFechamentoOk',
+    alertaPermissao: 'btnPermitir', alertaPrograma: 'btnConectar'
   };
   const filaModais = [];
   let modalAberto = null, focoAnterior = null;
@@ -1326,11 +1358,17 @@
   const temNotificacao = 'Notification' in window && window.isSecureContext;
   const semHtml = html => html.replace(/<br\s*\/?>/g, '\n').replace(/<[^>]+>/g, '');
 
-  function notificarSistema(titulo, html, tag){
+  // aoResultado recebe true se o navegador confirmou a exibição; false se falhou ou não respondeu
+  function notificarSistema(titulo, html, tag, aoResultado){
     if(!temNotificacao || Notification.permission !== 'granted') return false;
     try{
       const n = new Notification(titulo, { body: semHtml(html), tag: tag, renotify: true, requireInteraction: true });
       n.onclick = () => { window.focus(); n.close(); };
+      let respondeu = false;
+      const responder = ok => { if(!respondeu){ respondeu = true; if(aoResultado) aoResultado(ok); } };
+      n.onshow = () => responder(true);
+      n.onerror = () => responder(false);
+      setTimeout(() => responder(false), 3000);
       return true;
     }catch(e){ console.error('[BancoHoras] Notificação falhou:', e); return false; }
   }
@@ -1340,7 +1378,7 @@
     const estado = temNotificacao ? Notification.permission : 'indisponivel';
     const textos = {
       granted: '',
-      default: '<b>Permita as notificações</b> para ser avisado de atrasos e da hora de sair mesmo com o site minimizado.',
+      default: '<b>Permita as notificações</b> para ser avisado de atrasos e da hora de sair mesmo com o site minimizado. Se o pedido não aparecer, clique no ícone de sino ou no ícone ao lado do endereço do site.',
       denied: '<b>Alertas bloqueados neste navegador.</b> Clique no ícone ao lado do endereço do site, permita Notificações e recarregue a página.',
       indisponivel: 'Este navegador não permite alertas na máquina neste endereço. Os avisos aparecem só dentro do site.'
     };
@@ -1360,27 +1398,73 @@
     atualizarFaixaAlertas();
     apresentarAlertas();
   }
-  // Pede ao abrir. Firefox e Safari recusam na hora o pedido sem clique;
-  // nesse caso, pede de novo no primeiro clique em qualquer lugar da página.
-  async function iniciarAlertas(){
+  // O pop-up aparece sozinho ao abrir. O pedido ao navegador sai do clique nele porque
+  // pedidos sem clique podem ser escondidos (Chrome) ou recusados (Firefox e Safari).
+  function iniciarAlertas(){
     atualizarFaixaAlertas();
     apresentarAlertas();
-    if(!temNotificacao || Notification.permission !== 'default') return;
-    const inicio = Date.now();
-    await pedirPermissao();
-    if(Notification.permission === 'default' && Date.now() - inicio < 500)
-      document.addEventListener('click', e => {
-        if(e.target.id !== 'btnAtivarAlertas' && Notification.permission === 'default') pedirPermissao();
-      }, { once: true });
+    if(temNotificacao && Notification.permission === 'default')
+      abrirModal('alertaPermissao', 'textoPermissao',
+        'Para ser avisado de atrasos e da hora de sair, clique abaixo e depois em <strong>Permitir</strong> no aviso do navegador.');
   }
+  $('btnPermitir').addEventListener('click', pedirPermissao);
   $('btnAtivarAlertas').addEventListener('click', pedirPermissao);
+
+  const AJUDA_WINDOWS = '<br><br>Não viu a notificação no canto da tela? No Windows, abra <strong>Configurações → Sistema → Notificações</strong>, ' +
+    'ligue as notificações, ligue o seu navegador na lista e desligue o <strong>Não incomodar</strong>.';
   $('btnTestarAlertas').addEventListener('click', () => {
-    const ok = notificarSistema('🚨 Teste de alerta', 'É assim que você será avisado.', 'bh-teste');
+    const enviada = notificarSistema('🚨 Teste de alerta', 'É assim que você será avisado.', 'bh-teste', ok => {
+      if(!ok && modalAberto && modalAberto.id === 'alertaSaida')
+        $('textoSaida').innerHTML = 'Pop-up e som funcionam, mas o navegador <strong>não confirmou a notificação na máquina</strong>.' + AJUDA_WINDOWS;
+    });
     abrirModal('alertaSaida', 'textoSaida',
-      ok ? 'É assim que você será avisado, com som e notificação na máquina.'
-         : 'Pop-up e som funcionam, mas a <strong>notificação na máquina não está liberada</strong> neste navegador.',
+      enviada ? 'É assim que você será avisado, com som e notificação na máquina.' + AJUDA_WINDOWS
+         : 'Pop-up e som funcionam, mas a <strong>notificação na máquina não está liberada</strong> neste navegador. ' +
+           'Clique no ícone ao lado do endereço do site e permita Notificações.',
       'tituloSaida', '🚨 Teste de alerta', true);
   });
+
+  /* ---------------- Programa do Windows (alerta-windows/) ---------------- */
+  // O site só envia o horário; quem mexe no volume e nas janelas é o programa instalado.
+  const programaInstalado = () => Storage.get(LS_PROGRAMA) === '1';
+  function chamarPrograma(comando){
+    const a = document.createElement('a');
+    a.href = 'bancodehoras:' + comando;
+    a.click();
+  }
+  // 'AAAA-MM-DD/HH-MM' da saída de hoje, ou '' se não há saída a avisar
+  function saidaParaPrograma(){
+    const r = registros.find(x => x.data === hojeISO());
+    if(!r || !r.entrada || r.saida || r.folga || r.atestado || isFimDeSemana(r.data)) return '';
+    const alvo = saidaPrevistaMin(r);
+    return alvo < 1440 ? r.data + '/' + minParaHhmm(alvo).replace(':', '-') : '';
+  }
+  // Chamado a cada gravação; só aciona o programa se o horário mudou
+  function sincronizarPrograma(){
+    if(!programaInstalado()) return;
+    const saida = saidaParaPrograma(), ultimo = Storage.get(LS_PROGRAMA_ENVIO) || '';
+    if(saida === ultimo) return;
+    Storage.set(LS_PROGRAMA_ENVIO, saida);
+    if(saida) chamarPrograma('sair/' + saida);
+    else if(ultimo.indexOf(hojeISO()) === 0) chamarPrograma('cancelar');
+  }
+  function testarPrograma(){
+    const saida = saidaParaPrograma();
+    Storage.set(LS_PROGRAMA_ENVIO, saida);
+    chamarPrograma('testar' + (saida ? '/' + saida : ''));
+  }
+  function iniciarPrograma(){
+    if(new URLSearchParams(location.search).get('alerta') === 'instalado'){
+      Storage.set(LS_PROGRAMA, '1');
+      history.replaceState(null, '', location.pathname);
+      abrirModal('alertaPrograma', 'textoPrograma',
+        'Falta conectar ao site. Clique abaixo, marque <strong>Sempre permitir</strong> e confirme em <strong>Abrir</strong>. O alerta de teste vai tocar alto.');
+    }
+    $('painelPrograma').classList.toggle('oculto', programaInstalado() || !/Windows/.test(navigator.userAgent));
+    $('btnTestarPrograma').classList.toggle('oculto', !programaInstalado());
+  }
+  $('btnConectar').addEventListener('click', testarPrograma);
+  $('btnTestarPrograma').addEventListener('click', testarPrograma);
 
   /* ---------------- Aviso da hora de sair ---------------- */
   // Se o formulário está no dia de hoje, vale o que está nele; senão, o que foi salvo
@@ -2220,6 +2304,7 @@
   setInterval(() => safeCall('atualizar faixa (tick)', atualizarFaixaPonto), 60000);
   safeCall('verificar aviso de fechamento', verificarAvisoFechamento);
   safeCall('alertas', iniciarAlertas);
+  safeCall('programa do Windows', iniciarPrograma);
   tique();
   setInterval(tique, 5000);
 
