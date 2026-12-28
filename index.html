@@ -7,40 +7,150 @@
 <style>
   *{box-sizing:border-box}
   html[data-tema="escuro"]{
-    --bg:#0b1220; --bg-glow:#16233d;
-    --card:#111b2e; --card2:#0e1a2e; --input:#0b1524;
-    --borda:#1e293b; --borda-input:#24334d;
-    --txt:#e6edf7; --mut:#93a4bd;
-    --pos:#22c55e; --neg:#ef4444; --azul:#3b82f6;
-    --hover:#101d33; --hover-btn:#1d2d49;
-    --laranja:#f59e0b; --roxo:#8b5cf6;
+    --bg:#0e1d22; --card:#152a31; --card2:#1b333b; --input:#10232a;
+    --borda:#274049; --borda-input:#3a5863;
+    --txt:#e8f0f0; --mut:#a3b8bc;
+    --pos:#4ecb8d; --neg:#ff7b72; --azul:#4fb3bf; --sobre-azul:#06242a;
+    --hover:#1b333b; --hover-btn:#25424b;
+    --laranja:#f2b134; --roxo:#b9a5f0;
+    --hoje:#0b4a55; --hoje-linha:rgba(255,255,255,.2);
   }
   html[data-tema="claro"]{
-    --bg:#eef2f8; --bg-glow:#dbe6f7;
-    --card:#ffffff; --card2:#f4f7fc; --input:#ffffff;
-    --borda:#dbe2ec; --borda-input:#c7d2e0;
-    --txt:#152238; --mut:#5b6b83;
-    --pos:#15803d; --neg:#dc2626; --azul:#2563eb;
-    --hover:#f1f5fb; --hover-btn:#e6edf7;
-    --laranja:#d97706; --roxo:#7c3aed;
+    --bg:#eef3f3; --card:#ffffff; --card2:#f3f7f7; --input:#ffffff;
+    --borda:#d3dede; --borda-input:#b3c4c5;
+    --txt:#12303a; --mut:#526b72;
+    --pos:#1a7a4c; --neg:#c2302a; --azul:#0f6674; --sobre-azul:#ffffff;
+    --hover:#f3f7f7; --hover-btn:#e3ecec;
+    --laranja:#a86700; --roxo:#6a4bc4;
+    --hoje:#0f5560; --hoje-linha:rgba(255,255,255,.24);
   }
   body{
-    margin:0; padding:28px 16px 70px;
-    font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
-    color:var(--txt);
-    background:radial-gradient(1100px 600px at 50% -15%, var(--bg-glow) 0%, var(--bg) 55%) fixed;
-    min-height:100vh;
-    transition:background .3s, color .3s;
+    margin:0; padding:0 20px 60px;
+    font-family:"Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;
+    color:var(--txt); background:var(--bg); min-height:100vh;
   }
+  /* Bahnschrift vem com o Windows 10 e 11: numeros de relogio sem baixar fonte */
+  h1,h2,.num{font-family:Bahnschrift,"DIN Alternate","Roboto Condensed","Segoe UI",system-ui,sans-serif;font-variant-numeric:tabular-nums}
   .wrap{max-width:1180px;margin:0 auto}
-  .topo{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap}
-  h1{font-size:1.5rem;margin:0 0 6px;letter-spacing:.3px}
-  .sub{margin:0 0 24px;color:var(--mut);font-size:.9rem}
-  h2{font-size:.8rem;text-transform:uppercase;letter-spacing:1.2px;color:var(--mut);margin:0 0 14px;font-weight:600}
-  .painel{
-    background:var(--card);border:1px solid var(--borda);border-radius:14px;
-    padding:18px;margin-bottom:18px;transition:background .3s, border-color .3s;
+  .topo{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding:16px 0}
+  .topo-acoes{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  h1{font-size:1.3rem;margin:0;font-weight:600}
+  h2{font-size:1.15rem;margin:0;font-weight:600}
+  .painel{background:var(--card);border:1px solid var(--borda);border-radius:8px;padding:20px}
+  :is(button,a,input,select,summary):focus-visible{outline:3px solid var(--laranja);outline-offset:2px}
+
+  /* ---- Hoje ---- */
+  .cartao-hoje{background:var(--hoje);color:#fff;border-radius:16px;overflow:hidden}
+  .hoje-topo{display:grid;grid-template-columns:minmax(0,1fr) minmax(250px,330px)}
+  .hoje-acao{padding:28px 32px 24px}
+  .hoje-data{display:flex;gap:14px;align-items:baseline;flex-wrap:wrap;font-size:.95rem}
+  .hoje-data .num{font-size:1.05rem}
+  .hoje-frase{font-size:clamp(1.5rem,3.4vw,2.1rem);line-height:1.15;margin:10px 0 20px;font-weight:600}
+  .btn-bater{
+    display:inline-flex;align-items:center;gap:18px;border:0;border-radius:10px;cursor:pointer;
+    background:#ffc845;color:#12303a;font:inherit;font-weight:700;font-size:1.2rem;padding:18px 26px;
+    transition:background .15s;
   }
+  .btn-bater:hover{background:#ffd673}
+  .btn-bater:disabled{opacity:.6;cursor:default}
+  .btn-bater .num{font-size:1.35rem;font-weight:600;border-left:2px solid rgba(18,48,58,.25);padding-left:18px}
+  .hoje-links{display:flex;gap:6px 20px;flex-wrap:wrap;margin-top:16px}
+  .link{background:none;border:0;padding:6px 0;font:inherit;font-size:.92rem;color:inherit;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+  .link:hover{text-decoration-thickness:2px}
+
+  .saida-hoje{padding:28px 32px;border-left:1px solid var(--hoje-linha);display:flex;flex-direction:column;justify-content:center;gap:6px;transition:background .3s}
+  .saida-hoje .rotulo{color:inherit;font-size:.95rem;margin:0}
+  .saida-hoje-valor{font-size:clamp(3rem,7vw,4.2rem);font-weight:600;line-height:1}
+  .saida-hoje-det{font-size:1rem;line-height:1.4}
+  .saida-hoje.perto{background:#ffc845;color:#12303a}
+  .saida-hoje.passou{background:#b3261e}
+
+  /* Regua do dia: periodos trabalhados numa linha de horas */
+  .regua-area{border-top:1px solid var(--hoje-linha);padding:20px 32px 26px}
+  .regua-resumo{display:flex;justify-content:space-between;gap:8px 20px;flex-wrap:wrap;font-size:.92rem;margin-bottom:26px}
+  .regua-legenda{margin-left:20px;white-space:nowrap}
+  .regua-legenda i{display:inline-block;width:22px;height:11px;margin-right:7px;border-radius:2px;background:repeating-linear-gradient(120deg,rgba(255,200,69,.8) 0 3px,transparent 3px 7px)}
+  .regua{position:relative;height:26px;background:rgba(0,0,0,.24);border-radius:5px;margin-bottom:26px}
+  .regua > *{position:absolute;top:0;bottom:0}
+  .regua .previsto{background:rgba(255,255,255,.13)}
+  .regua .extra{background:repeating-linear-gradient(120deg,rgba(255,200,69,.5) 0 4px,transparent 4px 9px)}
+  .regua .feito{background:#7fe0c0;border-radius:4px}
+  .regua .agora-marca{width:2px;background:#fff;top:-7px;bottom:-5px}
+  .regua .agora-marca span{position:absolute;bottom:100%;left:50%;transform:translateX(-50%);font-size:.78rem;white-space:nowrap}
+  .regua .hora{top:100%;bottom:auto;transform:translateX(-50%);font-size:.78rem;padding-top:4px;opacity:.85}
+  .passos{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;list-style:none;margin:0;padding:0}
+  .passo{
+    width:100%;text-align:left;font:inherit;color:inherit;cursor:pointer;
+    background:none;border:1px solid var(--hoje-linha);border-radius:8px;padding:10px 14px;
+    display:flex;flex-direction:column;gap:2px;font-size:.9rem;
+  }
+  .passo:hover{background:rgba(255,255,255,.08)}
+  .passo .num{font-size:1.35rem;font-weight:600}
+  .passo.feito{background:rgba(127,224,192,.16);border-color:rgba(127,224,192,.55)}
+  .passo.proximo{border:2px solid #ffc845;padding:9px 13px}
+
+  /* ---- Resumo do banco ---- */
+  .resumo{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:20px 44px;align-items:center;padding:24px 32px}
+  .rotulo{display:block;font-size:.88rem;color:var(--mut);margin-bottom:4px}
+  .saldo-valor{font-size:2.6rem;font-weight:600;line-height:1}
+  .saldo-card.pos,.saldo-card.neg{color:inherit}
+  .saldo-card.pos .saldo-valor{color:var(--pos)}
+  .saldo-card.neg .saldo-valor{color:var(--neg)}
+  .stats{display:flex;gap:14px 32px;flex-wrap:wrap}
+  .stats strong{font-size:1.15rem;font-weight:600}
+  .faixa-ponto{font-size:.88rem;line-height:1.5;text-align:right}
+  .faixa-ponto strong{font-weight:600}
+  .faixa-dias{display:block;font-weight:600}
+  .faixa-dias.alerta{color:var(--laranja)}
+  .faixa-dias.urgente{color:var(--neg)}
+
+  .aviso-faixa{
+    display:flex;align-items:center;gap:12px 16px;flex-wrap:wrap;margin-bottom:12px;
+    background:var(--card);border:1px solid var(--borda);border-left:5px solid var(--laranja);
+    border-radius:8px;padding:12px 18px;font-size:.92rem;line-height:1.45;
+  }
+  .aviso-faixa > span{flex:1;min-width:220px}
+  .aviso-faixa.bloqueado{border-left-color:var(--neg)}
+
+  .registros{display:grid;grid-template-columns:350px minmax(0,1fr);gap:16px;margin-top:16px;align-items:start}
+  .painel-topo{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:16px}
+  .registros .resumo{margin:0}
+
+  /* ---- Paineis laterais ---- */
+  .gaveta-fundo{position:fixed;inset:0;z-index:500;background:rgba(6,24,29,.55)}
+  .gaveta{
+    position:fixed;top:0;right:0;bottom:0;z-index:501;width:min(460px,100%);
+    background:var(--card);overflow-y:auto;padding:0 26px 26px;animation:entrar .18s ease-out;
+  }
+  @keyframes entrar{from{transform:translateX(40px);opacity:0}}
+  .gaveta-topo{position:sticky;top:0;z-index:1;background:var(--card);display:flex;justify-content:space-between;align-items:center;gap:12px;padding:20px 0 14px}
+  .gaveta .painel{border:0;border-top:1px solid var(--borda);border-radius:0;padding:22px 0}
+  .gaveta .painel h2{margin-bottom:14px}
+  .gaveta #form .grid{grid-template-columns:1fr 1fr}
+  .gaveta #form .campo-data{grid-column:1/-1}
+
+  .aviso-rapido{
+    position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:900;
+    display:flex;align-items:center;gap:20px;background:#12303a;color:#fff;border:1px solid #4fb3bf;
+    border-radius:8px;padding:12px 20px;max-width:calc(100vw - 32px);
+  }
+  @media (max-width:900px){
+    .hoje-topo,.registros,.resumo{grid-template-columns:minmax(0,1fr)}
+    .saida-hoje{border-left:0;border-top:1px solid var(--hoje-linha);padding:20px 24px}
+    .faixa-ponto{text-align:left}
+  }
+  @media (max-width:560px){
+    body{padding:0 12px 40px}
+    .hoje-acao{padding:22px 20px}
+    .regua-area{padding:18px 20px 22px}
+    .btn-bater{width:100%;justify-content:space-between;padding:18px 20px;font-size:1.08rem;text-align:left}
+    .passos{grid-template-columns:1fr 1fr}
+    .resumo{padding:20px}
+    .painel{padding:16px}
+    .regua .hora.meio{display:none}
+  }
+  @media (prefers-reduced-motion:reduce){ .gaveta{animation:none} }
+
   .aviso-storage{
     display:flex;gap:12px;align-items:flex-start;
     background:rgba(239,68,68,.10);
@@ -71,51 +181,6 @@
   .aviso-storage .btns{margin-top:10px;display:flex;gap:8px;flex-wrap:wrap}
   .aviso-storage .btns .btn{padding:7px 12px;font-size:.82rem}
 
-  .faixa-ponto{
-    display:flex;align-items:center;gap:12px;flex-wrap:wrap;
-    background:linear-gradient(135deg,rgba(59,130,246,.08),rgba(59,130,246,.02));
-    border:1px solid var(--borda);
-    border-left:5px solid var(--azul);
-    border-radius:12px;padding:14px 20px;margin:0 0 22px;
-    font-size:.88rem;color:var(--txt);line-height:1.4;
-    transition:background .3s,border-color .3s;
-    min-height:52px;
-  }
-  .faixa-ponto .faixa-icone{font-size:1.15rem;line-height:1}
-  .faixa-ponto strong{color:var(--azul);font-variant-numeric:tabular-nums;font-weight:700}
-  .faixa-dias{
-    margin-left:auto;font-size:.75rem;color:var(--mut);font-weight:600;
-    background:var(--card2);border:1px solid var(--borda);
-    padding:6px 14px;border-radius:999px;white-space:nowrap;
-    font-variant-numeric:tabular-nums;transition:.25s;
-  }
-  .faixa-dias.alerta{
-    color:var(--laranja);border-color:rgba(245,158,11,.5);
-    background:rgba(245,158,11,.12);
-  }
-  .faixa-dias.urgente{
-    color:var(--neg);border-color:rgba(239,68,68,.5);
-    background:rgba(239,68,68,.12);
-    animation:pulsar 1.6s ease-in-out infinite;
-  }
-  @keyframes pulsar{
-    0%,100%{transform:scale(1)}
-    50%{transform:scale(1.05)}
-  }
-
-  .saida-hoje{
-    display:flex;flex-wrap:wrap;gap:12px 28px;align-items:center;justify-content:space-between;
-    background:var(--azul);color:#fff;border-radius:16px;padding:22px 28px;margin-bottom:22px;
-    transition:background .3s;
-  }
-  html[data-tema="escuro"] .saida-hoje{background:#1d4ed8}
-  .saida-hoje .rotulo{color:inherit;opacity:.9}
-  .saida-hoje-valor{font-size:clamp(2.6rem,10vw,3.8rem);font-weight:800;line-height:1;font-variant-numeric:tabular-nums}
-  .saida-hoje-det{font-size:1.05rem;font-weight:600;font-variant-numeric:tabular-nums}
-  html .saida-hoje.neutro{background:var(--card);color:var(--txt);border:1px solid var(--borda)}
-  html .saida-hoje.perto{background:#b45309}
-  html .saida-hoje.passou{background:#b91c1c}
-
   .modal.urgente{background:rgba(127,0,0,.88);animation:piscar-fundo 1s steps(1) infinite}
   .modal.urgente .modal-conteudo{
     max-width:640px;padding:40px 32px;background:#b91c1c;color:#fff;
@@ -132,31 +197,10 @@
   .config-alertas summary{cursor:pointer}
   .config-alertas .btn{margin-top:10px;width:100%}
 
-  .faixa-alertas{border-left-color:var(--laranja)}
-  .faixa-alertas.bloqueado{border-left-color:var(--neg)}
-  .faixa-alertas #textoAlertas{flex:1;min-width:220px}
-  .faixa-alertas .btn{padding:7px 12px;font-size:.82rem}
-
-  .layout-2col{
-    display:grid;
-    grid-template-columns: minmax(0, 1fr) 340px;
-    gap: 18px;
-    align-items: start;
-  }
-  .col-esquerda{min-width:0}
-  .col-direita{min-width:0;position:sticky;top:20px}
-  .col-direita .painel{padding:16px}
-  .col-direita .painel:last-child{margin-bottom:0}
-  .col-direita .grid{grid-template-columns:1fr;gap:10px}
-  .col-direita .nota{margin-top:10px}
-  @media (max-width: 900px){
-    .layout-2col{grid-template-columns:minmax(0,1fr)}
-    .col-direita{position:static}
-  }
   .btn-tema{
     display:inline-flex;align-items:center;gap:8px;
     border:1px solid var(--borda-input);background:var(--card);color:var(--txt);
-    padding:9px 14px;border-radius:999px;font-size:.84rem;cursor:pointer;
+    padding:9px 14px;border-radius:8px;font-size:.9rem;cursor:pointer;
     font-family:inherit;transition:.2s;white-space:nowrap;
   }
   .btn-tema:hover{background:var(--hover-btn)}
@@ -179,32 +223,8 @@
     border-color:var(--borda);
     color:var(--mut);
   }
-  .topo-acoes{display:flex;flex-direction:column;align-items:flex-end;gap:8px}
-
-  .saldo-card{
-    display:flex;flex-wrap:wrap;gap:22px;align-items:center;justify-content:space-between;
-    background:linear-gradient(135deg,var(--card2),var(--card));
-    border:1px solid var(--borda);border-left:6px solid #475569;
-    border-radius:16px;padding:24px 28px;margin-bottom:22px;transition:.25s;
-  }
-  .saldo-card.pos{border-left-color:var(--pos);box-shadow:0 0 0 1px rgba(34,197,94,.15),0 14px 34px -20px rgba(34,197,94,.8)}
-  .saldo-card.neg{border-left-color:var(--neg);box-shadow:0 0 0 1px rgba(239,68,68,.15),0 14px 34px -20px rgba(239,68,68,.8)}
-  .rotulo{display:block;font-size:.7rem;text-transform:uppercase;letter-spacing:1.2px;color:var(--mut);margin-bottom:6px}
-  .saldo-valor{font-size:clamp(2.6rem,10vw,3.8rem);font-weight:800;line-height:1;font-variant-numeric:tabular-nums}
-  .saldo-card.pos .saldo-valor{color:var(--pos);text-shadow:0 0 26px rgba(34,197,94,.35)}
-  .saldo-card.neg .saldo-valor{color:var(--neg);text-shadow:0 0 26px rgba(239,68,68,.35)}
-  .stats{display:flex;gap:26px;flex-wrap:wrap}
-  .stats strong{font-size:1.05rem;font-variant-numeric:tabular-nums}
-
-  .form-header{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px}
-  .form-header h2{margin:0}
-  .agora{
-    font-size:.72rem;color:var(--mut);letter-spacing:.5px;
-    padding:4px 10px;border-radius:999px;background:var(--card2);
-    border:1px solid var(--borda);font-variant-numeric:tabular-nums;
-  }
   .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px}
-  label{display:block;font-size:.76rem;color:var(--mut);margin-bottom:6px}
+  label{display:block;font-size:.88rem;color:var(--mut);margin-bottom:6px}
   input[type=date],input[type=time],input[type=number],select{
     width:100%;padding:10px 12px;border-radius:10px;
     border:1px solid var(--borda-input);
@@ -215,11 +235,11 @@
   input[readonly]{opacity:.7;cursor:not-allowed}
   html[data-tema="escuro"] :is(input,select){color-scheme:dark}
   html[data-tema="claro"] :is(input,select){color-scheme:light}
-  input:focus,select:focus{outline:none;border-color:var(--azul);box-shadow:0 0 0 3px rgba(59,130,246,.2)}
+  input:focus,select:focus{outline:none;border-color:var(--azul);box-shadow:0 0 0 3px rgba(79,179,191,.2)}
   input.divergente{border-color:var(--laranja);box-shadow:0 0 0 3px rgba(245,158,11,.15)}
   input.correto{border-color:var(--pos);box-shadow:0 0 0 3px rgba(34,197,94,.15)}
   input.antecipado{border-color:var(--roxo);box-shadow:0 0 0 3px rgba(139,92,246,.18)}
-  input.declaracao{border-color:var(--azul);background:rgba(59,130,246,.04)}
+  input.declaracao{border-color:var(--azul);background:rgba(79,179,191,.04)}
 
   .declaracao-box{
     margin-top:14px;
@@ -243,8 +263,8 @@
 
   .previsao-saida{
     display:flex;flex-wrap:wrap;gap:18px;align-items:center;justify-content:space-between;
-    background:linear-gradient(135deg,rgba(59,130,246,.10),rgba(59,130,246,.03));
-    border:1px solid rgba(59,130,246,.3);
+    background:linear-gradient(135deg,rgba(79,179,191,.10),rgba(79,179,191,.03));
+    border:1px solid rgba(79,179,191,.3);
     border-left:4px solid var(--azul);
     border-radius:12px;
     padding:14px 18px;
@@ -295,8 +315,8 @@
     font-family:inherit;transition:.15s;
   }
   .btn:hover{background:var(--hover-btn)}
-  .btn.primario{background:var(--azul);border-color:var(--azul);color:#fff;font-weight:600}
-  .btn.primario:hover{background:#2f74e0}
+  .btn.primario{background:var(--azul);border-color:var(--azul);color:var(--sobre-azul);font-weight:600}
+  .btn.primario:hover{filter:brightness(1.1)}
   .btn.perigo{border-color:#7f1d1d;color:#fca5a5}
   html[data-tema="claro"] .btn.perigo{color:#b91c1c;border-color:#fca5a5}
   .btn.perigo:hover{background:rgba(220,38,38,.12)}
@@ -320,8 +340,7 @@
   .cal-hoje:hover{background:var(--hover-btn)}
   .cal-diasSemana{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;margin-bottom:6px;}
   .cal-diasSemana div{
-    text-align:center;font-size:.66rem;color:var(--mut);
-    text-transform:uppercase;letter-spacing:.6px;font-weight:600;padding:4px 0;
+    text-align:center;font-size:.8rem;color:var(--mut);font-weight:600;padding:4px 0;
   }
   .cal-diasSemana div.sab{color:var(--roxo)}
   .cal-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;}
@@ -344,7 +363,7 @@
     width:4px;height:4px;border-radius:50%;background:var(--azul);
   }
   .cal-dia.selecionado{outline:2px solid var(--azul);outline-offset:1px;font-weight:700;}
-  .cal-legenda{display:flex;gap:14px;flex-wrap:wrap;margin-top:16px;font-size:.74rem;color:var(--mut);}
+  .cal-legenda{display:flex;gap:8px 14px;flex-wrap:wrap;margin-top:16px;font-size:.82rem;color:var(--mut);}
   .cal-legenda span{display:inline-flex;align-items:center;gap:6px}
   .cal-legenda i{width:12px;height:12px;border-radius:4px;display:inline-block;border:1px solid var(--borda);}
   .lg-completo{background:rgba(34,197,94,.25);border-color:rgba(34,197,94,.5)!important}
@@ -353,11 +372,11 @@
   .lg-sabado{background:rgba(139,92,246,.08);border-color:rgba(139,92,246,.3)!important}
   .lg-atestado{background:rgba(34,197,94,.18);border-color:rgba(34,197,94,.5)!important}
 
-  .tabela-wrap{overflow-x:auto;border-radius:12px;border:1px solid var(--borda)}
-  table{width:100%;border-collapse:collapse;font-size:.86rem;min-width:720px}
+  .tabela-wrap{overflow:auto;max-height:470px;border-radius:8px;border:1px solid var(--borda)}
+  table{width:100%;border-collapse:collapse;font-size:.9rem;min-width:660px}
   th{
-    text-align:left;padding:11px 12px;background:var(--card2);color:var(--mut);
-    font-size:.7rem;text-transform:uppercase;letter-spacing:.9px;font-weight:600;white-space:nowrap;
+    text-align:left;padding:10px 12px;background:var(--card2);color:var(--mut);
+    font-size:.84rem;font-weight:600;white-space:nowrap;position:sticky;top:0;z-index:1;
   }
   td{padding:11px 12px;border-top:1px solid var(--borda);white-space:nowrap;font-variant-numeric:tabular-nums}
   tbody tr:hover{background:var(--hover)}
@@ -366,17 +385,17 @@
   .pos{color:var(--pos)}
   .neg{color:var(--neg)}
   .mut{color:var(--mut);opacity:.65}
-  .tag{font-size:.62rem;background:#64748b;color:#fff;padding:2px 6px;border-radius:5px;margin-left:6px;text-transform:uppercase;letter-spacing:.5px}
+  .tag{font-size:.74rem;background:#64748b;color:#fff;padding:2px 6px;border-radius:5px;margin-left:6px}
   .tag.andamento{background:var(--laranja)}
   .tag.revisar{background:var(--neg)}
   .tag.sabado{background:var(--roxo)}
   .tag.atestado{background:var(--pos)}
   .tag.declaracao{background:var(--azul)}
   .tag.semAlmoco{background:var(--laranja)}
-  .sub-text{display:block;font-size:.68rem;color:var(--mut);margin-top:3px;font-weight:400}
+  .sub-text{display:block;font-size:.8rem;color:var(--mut);margin-top:3px;font-weight:400}
   .icone{background:none;border:none;cursor:pointer;font-size:1rem;padding:4px 6px;border-radius:6px;opacity:.65;color:var(--txt)}
   .icone:hover{opacity:1;background:var(--hover-btn)}
-  .vazio{padding:30px;text-align:center;color:var(--mut);font-size:.9rem}
+  td.vazio{padding:30px;text-align:center;color:var(--mut);font-size:.9rem}
   .nota{color:var(--mut);font-size:.78rem;margin:12px 0 0;line-height:1.5}
 
   .modal{
@@ -401,7 +420,7 @@
   .modal-sucesso h3{color:var(--pos)}
   .modal-fechamento .modal-conteudo{border:1px solid rgba(245,158,11,.45);box-shadow:0 0 0 1px rgba(245,158,11,.15),0 20px 50px -12px rgba(245,158,11,.4);}
   .modal-fechamento h3{color:var(--laranja)}
-  .modal-saldo .modal-conteudo{border:1px solid rgba(59,130,246,.45);box-shadow:0 0 0 1px rgba(59,130,246,.15),0 20px 50px -12px rgba(59,130,246,.4);}
+  .modal-saldo .modal-conteudo{border:1px solid rgba(79,179,191,.45);box-shadow:0 0 0 1px rgba(79,179,191,.15),0 20px 50px -12px rgba(79,179,191,.4);}
   .modal-saldo h3{color:var(--azul)}
   .modal-bigbrain .modal-conteudo{
     border:1px solid rgba(139,92,246,.5);
@@ -411,18 +430,16 @@
 </style>
 </head>
 <body>
-<div class="wrap">
+<div class="wrap" id="pagina">
 
   <header class="topo">
-    <div>
-      <h1>⏱ Banco de Horas</h1>
-      <p class="sub">Registre e consulte seus pontos. Os dados ficam salvos neste navegador.</p>
-    </div>
+    <h1>Banco de Horas</h1>
     <div class="topo-acoes">
       <span class="status-salvo" id="statusSalvo">✓ Tudo salvo</span>
       <button class="btn-tema" id="btnTema" type="button">
         <span id="iconeTema">🌙</span><span id="txtTema">Modo claro</span>
       </button>
+      <button class="btn-tema" id="btnAjustes" type="button">⚙️ Ajustes</button>
     </div>
   </header>
 
@@ -435,49 +452,117 @@
     </div>
   </div>
 
-  <div class="saida-hoje neutro" id="saidaHoje">
-    <div>
-      <span class="rotulo" id="saidaHojeRotulo">Sua saída hoje</span>
-      <div class="saida-hoje-valor" id="saidaHojeValor">—:—</div>
-    </div>
-    <div class="saida-hoje-det" id="saidaHojeDet"></div>
-  </div>
-
-  <div class="faixa-ponto" id="faixaPonto">
-    <span class="faixa-icone">📅</span>
-    <span id="textoPeriodo">Fechamento do ponto: —</span>
-    <span class="faixa-dias" id="diasFechamento">—</span>
-  </div>
-
-  <div class="faixa-ponto faixa-alertas oculto" id="faixaAlertas">
-    <span class="faixa-icone">🔔</span>
+  <div class="aviso-faixa oculto" id="faixaAlertas">
     <span id="textoAlertas" role="status"></span>
     <button type="button" class="btn primario oculto" id="btnAtivarAlertas">Ativar alertas</button>
   </div>
-
-  <div class="saldo-card" id="saldoCard">
-    <div>
-      <span class="rotulo">Saldo do banco de horas</span>
-      <div class="saldo-valor" id="saldoValor">00:00</div>
-    </div>
-    <div class="stats">
-      <div><span class="rotulo">Trabalhado</span><strong id="statTrab">00:00</strong></div>
-      <div><span class="rotulo">Jornada exigida</span><strong id="statEsp">00:00</strong></div>
-      <div><span class="rotulo">Dias completos</span><strong id="statDias">0</strong></div>
-      <div><span class="rotulo">Em andamento</span><strong id="statAndamento">0</strong></div>
-    </div>
+  <div class="aviso-faixa oculto" id="faixaPrograma">
+    <span><b>Instale o alerta do Windows</b> para ser avisado com som mesmo com o navegador fechado.</span>
+    <button type="button" class="btn primario" id="btnVerPrograma">Ver como instalar</button>
+    <button type="button" class="link" id="btnDispensarPrograma">Agora não</button>
   </div>
 
-  <div class="layout-2col">
-    <div class="col-esquerda">
-      <section class="painel">
-        <div class="form-header">
-          <h2 id="tituloForm">Novo lançamento</h2>
-          <div class="agora" id="agoraRef">--:--:--</div>
+  <main>
+  <section class="cartao-hoje" aria-labelledby="hojeFrase">
+    <div class="hoje-topo">
+      <div class="hoje-acao">
+        <div class="hoje-data"><span id="hojeData"></span><span class="num" id="agoraRef"></span></div>
+        <h2 class="hoje-frase" id="hojeFrase"></h2>
+        <button type="button" class="btn-bater" id="btnBater"><span id="btnBaterTexto"></span><span class="num" id="btnBaterHora"></span></button>
+        <div class="hoje-links">
+          <button type="button" class="link oculto" id="btnSemAlmoco">Encerrar o dia sem almoço</button>
+          <button type="button" class="link" id="btnCorrigirHoje">Corrigir horários, folga ou atestado</button>
         </div>
+      </div>
+      <div class="saida-hoje neutro" id="saidaHoje">
+        <span class="rotulo" id="saidaHojeRotulo">Sua saída hoje</span>
+        <div class="saida-hoje-valor num" id="saidaHojeValor">—:—</div>
+        <div class="saida-hoje-det" id="saidaHojeDet"></div>
+      </div>
+    </div>
+    <div class="regua-area">
+      <div class="regua-resumo">
+        <span><span id="reguaTexto"></span><span class="regua-legenda" id="reguaLegenda"><i></i>até 2 horas de banco</span></span>
+        <span>Turno <span id="hojeTurno"></span> <button type="button" class="link" id="btnTrocarTurno" style="padding:0">Trocar</button></span>
+      </div>
+      <div class="regua num" id="regua" aria-hidden="true"></div>
+      <ol class="passos" id="passos">
+        <li><button type="button" class="passo" data-campo="entrada"><span>Entrada</span><span class="num"></span></button></li>
+        <li><button type="button" class="passo" data-campo="saidaAlmoco"><span>Saída para almoço</span><span class="num"></span></button></li>
+        <li><button type="button" class="passo" data-campo="voltaAlmoco"><span>Volta do almoço</span><span class="num"></span></button></li>
+        <li><button type="button" class="passo" data-campo="saida"><span>Saída</span><span class="num"></span></button></li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="resumo saldo-card" id="saldoCard" aria-label="Resumo do banco de horas">
+    <div>
+      <span class="rotulo">Saldo do banco de horas</span>
+      <div class="saldo-valor num" id="saldoValor">00:00</div>
+    </div>
+    <div class="stats">
+      <div><span class="rotulo">Trabalhado</span><strong class="num" id="statTrab">00:00</strong></div>
+      <div><span class="rotulo">Jornada exigida</span><strong class="num" id="statEsp">00:00</strong></div>
+      <div><span class="rotulo">Dias completos</span><strong class="num" id="statDias">0</strong></div>
+      <div><span class="rotulo">Em andamento</span><strong class="num" id="statAndamento">0</strong></div>
+    </div>
+    <div class="faixa-ponto" id="faixaPonto">
+      <span id="textoPeriodo">Fechamento do ponto: —</span>
+      <span class="faixa-dias" id="diasFechamento">—</span>
+    </div>
+  </section>
+
+  <div class="registros">
+    <section class="painel">
+      <div class="painel-topo"><h2>Calendário</h2><button type="button" class="btn" id="btnOutroDia">Lançar outro dia</button></div>
+        <div class="cal-header">
+          <button type="button" class="cal-nav" id="calPrev" title="Mês anterior">‹</button>
+          <div class="cal-titulo" id="calTitulo">—</div>
+          <button type="button" class="cal-nav" id="calNext" title="Próximo mês">›</button>
+          <button type="button" class="cal-hoje" id="calHoje" title="Ir para hoje">Hoje</button>
+        </div>
+        <div class="cal-diasSemana">
+          <div class="sab">Dom</div><div>Seg</div><div>Ter</div><div>Qua</div><div>Qui</div><div>Sex</div><div class="sab">Sáb</div>
+        </div>
+        <div class="cal-grid" id="calGrid"></div>
+        <div class="cal-legenda">
+          <span><i class="lg lg-completo"></i>Completo</span>
+          <span><i class="lg lg-incompleto"></i>Incompleto</span>
+          <span><i class="lg lg-folga"></i>Folga</span>
+          <span><i class="lg lg-atestado"></i>Atestado</span>
+          <span><i class="lg lg-sabado"></i>Fim de semana (banco)</span>
+        </div>
+    </section>
+    <section class="painel">
+      <div class="painel-topo"><h2>Histórico</h2></div>
+        <div class="tabela-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Data</th><th>Entrada</th><th>Saí. almoço</th><th>Volta</th>
+                <th>Saída</th><th>Trabalhado</th><th>Saldo</th><th></th>
+              </tr>
+            </thead>
+            <tbody id="corpo"></tbody>
+          </table>
+        </div>
+        <p class="nota">
+          Dias com as 4 batidas ou com entrada+saída contam no saldo.
+          <strong>Sem batida de almoço</strong>, o dia é limitado à jornada (nunca fica positivo).
+          Sábados, domingos, folgas e atestados não exigem jornada.
+          Clique em uma linha para editar.
+        </p>
+    </section>
+  </div>
+  </main>
+</div>
+
+<div class="gaveta-fundo oculto" id="gavetaFundo"></div>
+<aside class="gaveta oculto" id="gavetaDia" role="dialog" aria-modal="true" aria-labelledby="tituloForm">
+  <div class="gaveta-topo"><h2 id="tituloForm">Novo lançamento</h2><button type="button" class="btn" data-fechar>Fechar</button></div>
         <form id="form" autocomplete="off">
           <div class="grid">
-            <div><label for="data">Data</label><input type="date" id="data" required></div>
+            <div class="campo-data"><label for="data">Data</label><input type="date" id="data" required></div>
             <div><label for="entrada">Entrada</label><input type="time" id="entrada"></div>
             <div><label for="saidaAlmoco">Saída almoço</label><input type="time" id="saidaAlmoco"></div>
             <div><label for="voltaAlmoco">Volta almoço</label><input type="time" id="voltaAlmoco"></div>
@@ -513,62 +598,18 @@
 
           <div class="acoes">
             <button type="submit" class="btn primario" id="btnSalvar">Salvar lançamento</button>
-            <button type="button" class="btn" id="btnNovo">Novo (limpar)</button>
+            <button type="button" class="btn" id="btnNovo">Ir para hoje</button>
             <button type="button" class="btn perigo oculto" id="btnExcluir">Excluir este dia</button>
           </div>
         </form>
-      </section>
-
-      <section class="painel">
-        <h2>Calendário</h2>
-        <div class="cal-header">
-          <button type="button" class="cal-nav" id="calPrev" title="Mês anterior">‹</button>
-          <div class="cal-titulo" id="calTitulo">—</div>
-          <button type="button" class="cal-nav" id="calNext" title="Próximo mês">›</button>
-          <button type="button" class="cal-hoje" id="calHoje" title="Ir para hoje">Hoje</button>
-        </div>
-        <div class="cal-diasSemana">
-          <div class="sab">Dom</div><div>Seg</div><div>Ter</div><div>Qua</div><div>Qui</div><div>Sex</div><div class="sab">Sáb</div>
-        </div>
-        <div class="cal-grid" id="calGrid"></div>
-        <div class="cal-legenda">
-          <span><i class="lg lg-completo"></i>Completo</span>
-          <span><i class="lg lg-incompleto"></i>Incompleto</span>
-          <span><i class="lg lg-folga"></i>Folga</span>
-          <span><i class="lg lg-atestado"></i>Atestado</span>
-          <span><i class="lg lg-sabado"></i>Fim de semana (banco)</span>
-          <span style="margin-left:auto;opacity:.75">Clique em um dia para editar</span>
-        </div>
-      </section>
-
-      <section class="painel">
-        <h2>Histórico</h2>
-        <div class="tabela-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th>Data</th><th>Entrada</th><th>Saí. almoço</th><th>Volta</th>
-                <th>Saída</th><th>Trabalhado</th><th>Saldo</th><th></th>
-              </tr>
-            </thead>
-            <tbody id="corpo"></tbody>
-          </table>
-        </div>
-        <p class="nota">
-          Dias com as 4 batidas ou com entrada+saída contam no saldo.
-          <strong>Sem batida de almoço</strong>, o dia é limitado à jornada (nunca fica positivo).
-          Sábados, domingos, folgas e atestados não exigem jornada.
-          Clique em uma linha para editar.
-        </p>
-      </section>
-    </div>
-
-    <aside class="col-direita">
+</aside>
+<aside class="gaveta oculto" id="gavetaAjustes" role="dialog" aria-modal="true" aria-labelledby="tituloAjustes">
+  <div class="gaveta-topo"><h2 id="tituloAjustes">Ajustes</h2><button type="button" class="btn" data-fechar>Fechar</button></div>
       <section class="painel">
         <h2>Meu horário</h2>
         <div class="grid">
           <div><label for="entradaPrev">Turno</label><select id="entradaPrev"></select></div>
-          <div><label for="tolerancia">Tolerância de atraso (minutos)</label><input type="number" id="tolerancia" min="0" max="60" step="1" value="5"></div>
+          <div><label for="tolerancia">Tolerância (minutos)</label><input type="number" id="tolerancia" min="0" max="60" step="1" value="5"></div>
         </div>
         <p class="nota">Válido de segunda a sexta, com 1 hora de almoço. A tolerância só controla os alertas; o saldo conta todos os minutos.</p>
         <details class="config-alertas">
@@ -607,8 +648,10 @@
           💾 Os lançamentos ficam só neste navegador. Exporte um backup de vez em quando.
         </p>
       </section>
-    </aside>
-  </div>
+</aside>
+
+<div class="aviso-rapido oculto" id="avisoRapido" role="status">
+  <span id="avisoRapidoTexto"></span><button type="button" class="link" id="btnDesfazer">Desfazer</button>
 </div>
 
 <div id="alertaGif" class="modal oculto" role="dialog" aria-modal="true">
@@ -718,6 +761,7 @@
   const LS_BOASVINDAS = 'bancoHoras.alertasApresentados.v1';
   const LS_PROGRAMA = 'bancoHoras.programa.v1';        // programa do Windows instalado
   const LS_PROGRAMA_ENVIO = 'bancoHoras.programaEnvio.v1'; // último horário enviado a ele
+  const LS_PROGRAMA_DISPENSADO = 'bancoHoras.programaDispensado.v1';
   const DURACAO_ALARME = 30; // segundos, se ninguém fechar o pop-up antes
   const JORNADA_ANTIGA   = 528;          // 08h48, até a véspera de JORNADA_NOVA_DE
   const JORNADA_NOVA     = 504;          // 08h24: 08:00→17:24 e 09:00→18:24
@@ -1286,7 +1330,51 @@
     proximoModal();
   }
   Object.keys(MODAIS).forEach(id => $(MODAIS[id]).addEventListener('click', fecharModal));
-  document.addEventListener('keydown', e => { if(e.key === 'Escape') fecharModal(); });
+  document.addEventListener('keydown', e => {
+    if(e.key !== 'Escape') return;
+    if(modalAberto) fecharModal(); else fecharGaveta();
+  });
+
+  /* ---------------- Painéis laterais ---------------- */
+  let gavetaAberta = null, focoGaveta = null;
+  function abrirGaveta(id, campoId){
+    if(gavetaAberta && !fecharGaveta()) return;
+    focoGaveta = document.activeElement;
+    gavetaAberta = id;
+    $('gavetaFundo').classList.remove('oculto');
+    $(id).classList.remove('oculto');
+    $('pagina').inert = true;
+    const campo = campoId && $(campoId);
+    (campo && !campo.disabled ? campo : $(id).querySelector('[data-fechar]')).focus();
+  }
+  // Devolve false se a pessoa preferiu continuar editando
+  function fecharGaveta(){
+    if(!gavetaAberta) return true;
+    if(formSujo && !confirm('Há alterações não salvas. Descartar?')) return false;
+    $(gavetaAberta).classList.add('oculto');
+    $('gavetaFundo').classList.add('oculto');
+    $('pagina').inert = false;
+    gavetaAberta = null;
+    if(focoGaveta && focoGaveta.isConnected) focoGaveta.focus();
+    // Fora do painel, o formulário volta a representar o dia de hoje
+    $('data').value = hojeISO();
+    carregarDiaNoForm(); renderCalendario();
+    return true;
+  }
+  $('gavetaFundo').addEventListener('click', fecharGaveta);
+  document.querySelectorAll('[data-fechar]').forEach(b => b.addEventListener('click', fecharGaveta));
+  function editarDia(iso, campoId){
+    selecionarDia(iso);
+    abrirGaveta('gavetaDia', campoId || 'entrada');
+  }
+  $('btnAjustes').addEventListener('click', () => abrirGaveta('gavetaAjustes'));
+  $('btnTrocarTurno').addEventListener('click', () => abrirGaveta('gavetaAjustes', 'entradaPrev'));
+  $('btnCorrigirHoje').addEventListener('click', () => editarDia(hojeISO()));
+  $('btnOutroDia').addEventListener('click', () => editarDia(hojeISO(), 'data'));
+  $('passos').addEventListener('click', e => {
+    const b = e.target.closest('.passo');
+    if(b) editarDia(hojeISO(), b.dataset.campo);
+  });
 
   // Espera a pessoa terminar de digitar; só o último valor gera alerta
   function agendarAlerta(fn){
@@ -1461,9 +1549,16 @@
       abrirModal('alertaPrograma', 'textoPrograma',
         'Falta conectar ao site. Clique abaixo, marque <strong>Sempre permitir</strong> e confirme em <strong>Abrir</strong>. O alerta de teste vai tocar alto.');
     }
+    $('faixaPrograma').classList.toggle('oculto',
+      programaInstalado() || !/Windows/.test(navigator.userAgent) || Storage.get(LS_PROGRAMA_DISPENSADO) === '1');
     $('painelPrograma').classList.toggle('oculto', programaInstalado() || !/Windows/.test(navigator.userAgent));
     $('btnTestarPrograma').classList.toggle('oculto', !programaInstalado());
   }
+  $('btnVerPrograma').addEventListener('click', () => abrirGaveta('gavetaAjustes', 'linkPrograma'));
+  $('btnDispensarPrograma').addEventListener('click', () => {
+    Storage.set(LS_PROGRAMA_DISPENSADO, '1');
+    iniciarPrograma();
+  });
   $('btnConectar').addEventListener('click', testarPrograma);
   $('btnTestarPrograma').addEventListener('click', testarPrograma);
 
@@ -1534,13 +1629,137 @@
       const falta = alvo - (agora.getHours() * 60 + agora.getMinutes());
       valor = minParaHhmm(alvo % 1440);
       cls = falta <= 0 ? 'passou' : falta <= AVISO_SAIDA_MIN ? 'perto' : '';
-      det = falta > 0 ? 'Faltam ' + minParaHhmm(falta) : falta === 0 ? 'Hora de sair!' : 'Passou há ' + minParaHhmm(falta) + ' · máximo até ' + minParaHhmm((alvo + LIMITE_BANCO_DIA) % 1440);
+      det = falta > 0 ? 'Faltam ' + minParaHhmm(falta) : falta === 0 ? 'Hora de sair!' : 'Passou há ' + minParaHhmm(falta) + ', máximo até ' + minParaHhmm((alvo + LIMITE_BANCO_DIA) % 1440);
     }
     $('saidaHoje').className = 'saida-hoje ' + cls;
     $('saidaHojeRotulo').textContent = rotulo;
     $('saidaHojeValor').textContent = valor;
     $('saidaHojeDet').textContent = det;
+    renderHoje(r);
   }
+
+  /* ---------------- Hoje: próxima batida e régua do dia ---------------- */
+  const PASSOS = {
+    entrada:     { botao: 'Registrar entrada',             feito: 'Entrada registrada' },
+    saidaAlmoco: { botao: 'Registrar saída para o almoço', feito: 'Saída para o almoço registrada' },
+    voltaAlmoco: { botao: 'Registrar volta do almoço',     feito: 'Volta do almoço registrada' },
+    saida:       { botao: 'Registrar saída',               feito: 'Saída registrada' }
+  };
+  const DIAS_SEMANA = ['Domingo','Segunda-feira','Terça-feira','Quarta-feira','Quinta-feira','Sexta-feira','Sábado'];
+
+  // Primeira batida em branco depois da última preenchida; null se o dia acabou ou não tem batidas
+  function proximoPasso(r){
+    if(r.folga || r.atestado) return null;
+    let ultimo = -1;
+    ORDEM.forEach((c, i) => { if(r[c]) ultimo = i; });
+    return ORDEM[ultimo + 1] || null;
+  }
+
+  function renderHoje(r){
+    const d = new Date(), agora = d.getHours() * 60 + d.getMinutes();
+    const prox = proximoPasso(r), jornada = esperadoEfetivo(r);
+    const semPrevisao = r.folga || r.atestado || isFimDeSemana(r.data);
+    const base = Object.assign({}, r, { entrada: r.entrada || config.entradaPrev });
+    const alvo = saidaPrevistaMin(base);
+    $('hojeData').textContent = DIAS_SEMANA[d.getDay()] + ', ' + d.getDate() + ' de ' + MESES[d.getMonth()].toLowerCase();
+
+    $('hojeFrase').textContent =
+      r.atestado ? 'Hoje está justificado por atestado' :
+      r.folga ? 'Hoje é folga' :
+      !prox ? 'Dia encerrado. Bom descanso!' :
+      prox === 'entrada' ? 'Chegou? Registre sua entrada' :
+      prox === 'saidaAlmoco' ? 'Você está trabalhando desde ' + r.entrada :
+      prox === 'voltaAlmoco' ? 'Você está no almoço desde ' + r.saidaAlmoco :
+      !semPrevisao && agora >= alvo ? 'Sua jornada terminou' :
+      'Você voltou do almoço às ' + r.voltaAlmoco;
+    $('btnBater').classList.toggle('oculto', !prox);
+    if(prox) $('btnBaterTexto').textContent = PASSOS[prox].botao;
+    $('btnSemAlmoco').classList.toggle('oculto', prox !== 'saidaAlmoco' || !r.entrada);
+
+    document.querySelectorAll('#passos .passo').forEach(b => {
+      const c = b.dataset.campo, v = r[c];
+      b.classList.toggle('feito', !!v);
+      b.classList.toggle('proximo', c === prox);
+      b.lastElementChild.textContent = v || '--:--';
+    });
+
+    // Períodos fechados e o que está em andamento
+    const { t, invalida } = linhaDoTempo(r), feitos = [];
+    if(!invalida){
+      if(r.entrada){
+        const fim = t.saidaAlmoco !== undefined ? t.saidaAlmoco : t.saida !== undefined ? t.saida : agora;
+        if(fim > t.entrada) feitos.push([t.entrada, fim]);
+      }
+      if(r.voltaAlmoco){
+        const fim = t.saida !== undefined ? t.saida : agora;
+        if(fim > t.voltaAlmoco) feitos.push([t.voltaAlmoco, fim]);
+      }
+    }
+    const emAndamento = feitos.reduce((soma, [a, b]) => soma + b - a, 0);
+    const total = diaCompleto(r) ? trabalhadoMin(r) : emAndamento + duracaoDeclaracao(r);
+    $('reguaTexto').textContent = r.folga || r.atestado ? 'Sem jornada exigida hoje' :
+      'Trabalhado hoje: ' + minParaHhmm(total) + (jornada ? ' de ' + minParaHhmm(jornada) : ' (conta como banco)');
+    $('hojeTurno').textContent = config.entradaPrev + ' às ' +
+      minParaHhmm((hhmmParaMin(config.entradaPrev) + jornadaDe(r.data) + ALMOCO_PADRAO) % 1440);
+
+    const pontos = feitos.reduce((l, p) => l.concat(p), [hhmmParaMin(base.entrada), alvo + (semPrevisao ? 0 : LIMITE_BANCO_DIA)]);
+    const ini = Math.floor((Math.min(...pontos) - 30) / 60) * 60;
+    const fim = Math.max(Math.ceil((Math.max(...pontos) + 20) / 60) * 60, ini + 600);
+    const x = m => ((m - ini) / (fim - ini) * 100).toFixed(2) + '%';
+    const faixa = (cls, a, b) => '<div class="' + cls + '" style="left:' + x(a) + ';width:' + ((b - a) / (fim - ini) * 100).toFixed(2) + '%"></div>';
+    let html = '';
+    if(!semPrevisao) html += faixa('previsto', hhmmParaMin(base.entrada), alvo) + faixa('extra', alvo, alvo + LIMITE_BANCO_DIA);
+    feitos.forEach(p => { html += faixa('feito', p[0], p[1]); });
+    for(let h = ini + 60, i = 0; h < fim; h += 60, i++)
+      html += '<div class="hora' + (i % 3 ? ' meio' : '') + '" style="left:' + x(h) + '">' + (h / 60 % 24) + 'h</div>';
+    if(agora >= ini && agora <= fim) html += '<div class="agora-marca" style="left:' + x(agora) + '"><span>agora</span></div>';
+    $('regua').innerHTML = html;
+    $('reguaLegenda').classList.toggle('oculto', semPrevisao);
+  }
+
+  // Bate o ponto com a hora atual, pelo mesmo caminho do formulário (alertas, validação e gravação)
+  let batidaRapida = false, timerAvisoRapido = null, antesDaBatida = null;
+  function baterAgora(campo){
+    const hoje = hojeISO(), d = new Date();
+    sincronizar();
+    selecionarDia(hoje);
+    const salvo = registros.find(r => r.data === hoje);
+    antesDaBatida = { data: hoje, registro: salvo ? Object.assign({}, salvo) : null };
+    // Evita que um clique duplo registre também a batida seguinte
+    $('btnBater').disabled = true;
+    setTimeout(() => { $('btnBater').disabled = false; }, 2000);
+
+    const hora = pad(d.getHours()) + ':' + pad(d.getMinutes());
+    batidaRapida = true;
+    try{
+      $(campo).value = hora;
+      $(campo).dispatchEvent(new Event('input', { bubbles: true }));
+      $(campo).dispatchEvent(new Event('change', { bubbles: true }));
+      $('form').requestSubmit();
+    } finally { batidaRapida = false; }
+    const agora = registros.find(r => r.data === hoje);
+    if(!agora || agora[campo] !== hora || gravacaoPendente){ carregarDiaNoForm(); return; }
+
+    $('avisoRapidoTexto').textContent = PASSOS[campo].feito + ' às ' + hora;
+    $('avisoRapido').classList.remove('oculto');
+    clearTimeout(timerAvisoRapido);
+    timerAvisoRapido = setTimeout(() => $('avisoRapido').classList.add('oculto'), 15000);
+  }
+  $('btnBater').addEventListener('click', () => {
+    const campo = proximoPasso(registroDeHoje() || { data: hojeISO() });
+    if(campo) baterAgora(campo);
+  });
+  $('btnSemAlmoco').addEventListener('click', () => baterAgora('saida'));
+  $('btnDesfazer').addEventListener('click', () => {
+    $('avisoRapido').classList.add('oculto');
+    if(!antesDaBatida) return;
+    sincronizar();
+    registros = registros.filter(r => r.data !== antesDaBatida.data);
+    if(antesDaBatida.registro) registros.push(antesDaBatida.registro);
+    antesDaBatida = null;
+    try{ persistirComStatus(); }catch(err){ alert('Não foi possível desfazer: ' + err.message); }
+    carregarDiaNoForm(); render();
+  });
 
   function verificarAvisoFechamento(){
     const dias = diasAteFechamento();
@@ -1575,7 +1794,8 @@
   function atualizarRelogio(){
     const d = new Date();
     const el = $('agoraRef');
-    if(el) el.textContent = 'Agora: ' + pad(d.getHours()) + ':' + pad(d.getMinutes()) + ':' + pad(d.getSeconds());
+    if(el) el.textContent = pad(d.getHours()) + ':' + pad(d.getMinutes()) + ':' + pad(d.getSeconds());
+    $('btnBaterHora').textContent = pad(d.getHours()) + ':' + pad(d.getMinutes());
   }
   setInterval(atualizarRelogio, 1000);
   atualizarRelogio();
@@ -1721,9 +1941,7 @@
   $('calGrid').addEventListener('click', e => {
     const btn = e.target.closest('button.cal-dia');
     if(!btn || !btn.dataset.data) return;
-    selecionarDia(btn.dataset.data);
-    const rect = $('form').getBoundingClientRect();
-    if(rect.top < 0 || rect.top > window.innerHeight) window.scrollTo({ top: 0, behavior: 'smooth' });
+    editarDia(btn.dataset.data);
   });
 
   /* ---------------- Formulário ---------------- */
@@ -1855,7 +2073,7 @@
     if($('data').value) selecionarDia($('data').value);
   });
   $('saidaAlmoco').addEventListener('change', function(){
-    if(this.value && !$('voltaAlmoco').value){
+    if(this.value && !$('voltaAlmoco').value && !batidaRapida){
       const [h, m] = this.value.split(':').map(Number);
       const dt = new Date(); dt.setHours(h, m + 60, 0, 0);
       $('voltaAlmoco').value = pad(dt.getHours()) + ':' + pad(dt.getMinutes());
@@ -1935,6 +2153,7 @@
       registros = registros.filter(x => x.data !== r.data);
       try{ persistirComStatus(); }catch(err){ alert('Exclusão NÃO foi salva: ' + err.message); }
       carregarDiaNoForm(); render();
+      fecharGaveta();
     }
   });
 
@@ -1997,6 +2216,7 @@
       salvarRegistro(novoReg);
       carregarDiaNoForm();
       render();
+      fecharGaveta();
 
       // Cálculo de horas extras / banco
       let extraNoDia = false, trab = 0, extra = 0, sabadoBanco = 0, diaAtestado = false;
@@ -2026,7 +2246,8 @@
       }
 
       const saldoTotal = calcularSaldoTotal();
-      if(saldoTotal !== 0){
+      // Na batida rápida o saldo só interessa quando o dia fecha
+      if(saldoTotal !== 0 && (!batidaRapida || diaCompleto(novoReg))){
         let html = '';
         if(diaAtestado){
           html += 'Dia registrado como <strong class="pos">atestado médico</strong>.<br><br>';
@@ -2114,7 +2335,7 @@
     const ordenados = [...registros].sort((a,b) => b.data.localeCompare(a.data));
     const corpo = $('corpo');
     if(!ordenados.length){
-      corpo.innerHTML = '<tr><td colspan="8" class="vazio">Nenhum lançamento ainda. Adicione um dia no formulário acima ou clique no calendário. 👆</td></tr>';
+      corpo.innerHTML = '<tr><td colspan="8" class="vazio">Nenhum lançamento ainda. Registre a entrada de hoje ou clique em um dia do calendário.</td></tr>';
     } else {
       corpo.innerHTML = ordenados.map(r => {
         const completo = diaCompleto(r);
@@ -2178,8 +2399,7 @@
       const id = tr.dataset.editar;
       const r = registros.find(x => x.id === id);
       if(!r) return;
-      selecionarDia(r.data);
-      window.scrollTo({ top: 0, behavior: 'smooth' });
+      editarDia(r.data);
     }
   });
 
