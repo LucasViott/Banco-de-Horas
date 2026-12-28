@@ -4,6 +4,15 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Banco de Horas</title>
+<script>
+  // Aplica o tema antes de desenhar a pagina, para nao piscar na cor errada ao abrir
+  (function(){
+    var t = null;
+    try{ t = localStorage.getItem('bancoHoras.tema.v1'); }catch(e){}
+    if(t !== 'claro' && t !== 'escuro') t = window.matchMedia && matchMedia('(prefers-color-scheme: light)').matches ? 'claro' : 'escuro';
+    document.documentElement.setAttribute('data-tema', t);
+  })();
+</script>
 <link rel="icon" type="image/svg+xml" href="marca/QT_reduzido_cor.svg">
 <style>
   *{box-sizing:border-box}
@@ -15,7 +24,7 @@
     --borda:#434850; --borda-input:#666c75;
     --txt:#ffffff; --mut:#c3c6ca;
     --pos:#5ecf97; --neg:#ff8c91; --foco:#ffffff;
-    --hover-btn:#434850; --aviso:#f2b134; --hoje:#000000;
+    --hover-btn:#434850; --aviso:#f2b134; --hoje:#2a2e34;
   }
   html[data-tema="claro"]{
     --bg:#f3f4f6; --card:#ffffff; --card2:#f3f4f6; --input:#ffffff;
@@ -25,6 +34,9 @@
     --hover-btn:#e4e6e9; --aviso:#955b00; --hoje:#202328;
   }
   html{--hoje-linha:rgba(255,255,255,.24)}
+  /* Troca de tema: a tela inteira muda junta, num unico esmaecer */
+  html.trocando-tema *,html.trocando-tema *::before,html.trocando-tema *::after{transition:none !important}
+  ::view-transition-old(root),::view-transition-new(root){animation-duration:.22s}
   body{
     margin:0; padding:0 20px 60px;
     font-family:Montserrat,Arial,sans-serif;font-weight:500;
@@ -79,7 +91,7 @@
   .regua-resumo{display:flex;justify-content:space-between;gap:8px 20px;flex-wrap:wrap;font-size:.92rem;margin-bottom:42px}
   .regua-legenda{margin-left:20px;white-space:nowrap}
   .regua-legenda i{display:inline-block;width:22px;height:11px;margin-right:7px;border-radius:2px;background:repeating-linear-gradient(120deg,var(--vermelho) 0 3px,transparent 3px 7px)}
-  .regua{position:relative;height:26px;background:rgba(255,255,255,.1);border-radius:5px;margin-bottom:26px}
+  .regua{position:relative;height:26px;background:rgba(0,0,0,.4);border-radius:5px;margin-bottom:26px}
   .regua > *{position:absolute;top:0;bottom:0}
   .regua .previsto{background:rgba(255,255,255,.16)}
   .regua .extra{background:repeating-linear-gradient(120deg,var(--vermelho) 0 4px,transparent 4px 9px)}
@@ -127,7 +139,9 @@
   .faixa-dias{display:block;font-weight:600}
   .faixa-dias.alerta{color:var(--aviso)}
   .faixa-dias.urgente{color:var(--neg)}
-  .faixa-ponto small{display:block;font-size:.88rem;color:var(--mut);line-height:1.5;margin-top:4px}
+  .faixa-lista{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 14px;margin:12px 0 0;padding-top:10px;border-top:1px solid var(--borda);font-size:.88rem;line-height:1.4}
+  .faixa-lista dt{color:var(--mut)}
+  .faixa-lista dd{margin:0}
   .stats{border-left:1px solid var(--borda);display:grid;grid-template-columns:auto auto;gap:10px 28px;align-content:center}
   .stats .rotulo{margin:0}
   .stats strong{font-size:1.15rem;font-weight:700}
@@ -448,11 +462,13 @@
       </div>
     </div>
     <div class="faixa-ponto" id="faixaPonto">
-      <span class="rotulo">Fechamento do ponto</span>
+      <span class="rotulo">Próximo fechamento</span>
       <div class="faixa-data" id="dataFechamento">—</div>
       <span class="faixa-dias" id="diasFechamento">—</span>
-      <small id="textoPeriodo"></small>
-      <small id="proximosFechamentos"></small>
+      <dl class="faixa-lista">
+        <dt>Período atual</dt><dd id="textoPeriodo"></dd>
+        <dt>Depois</dt><dd id="proximosFechamentos"></dd>
+      </dl>
     </div>
     <div class="stats">
       <div><span class="rotulo">Trabalhado</span><strong class="num" id="statTrab">00:00</strong></div>
@@ -1243,18 +1259,17 @@
     if(!textoEl || !diasEl || !faixaEl) return;
     faixaEl.classList.remove('oculto');
     const { inicio, fim } = calcularPeriodoPonto();
-    $('dataFechamento').textContent = fim.getDate() + ' de ' + MESES[fim.getMonth()].toLowerCase() + ' de ' + fim.getFullYear();
-    textoEl.textContent = 'Período: ' + fmtDataObj(inicio) + ' a ' + fmtDataObj(fim);
-    $('proximosFechamentos').textContent = 'Próximos: ' + [1, 2].map(i =>
-      fmtDataObj(new Date(fim.getFullYear(), fim.getMonth() + i, DIA_FECHAMENTO))).join(' e ');
-    const dias = diasAteFechamento();
-    diasEl.classList.remove('alerta','urgente');
-    let txt;
-    if(dias === 0){ txt = '⚠️ Fecha hoje!'; diasEl.classList.add('urgente'); }
-    else if(dias === 1){ txt = '⚠️ Falta 1 dia para o fechamento'; diasEl.classList.add('urgente'); }
-    else if(dias === 2){ txt = '⏳ Faltam 2 dias para o fechamento'; diasEl.classList.add('alerta'); }
-    else if(dias < 0){ txt = 'Período encerrado'; }
-    else { txt = 'Faltam ' + dias + ' dias para o fechamento'; }
+    const diaMes = d => d.getDate() + ' de ' + MESES[d.getMonth()].toLowerCase();
+    $('dataFechamento').textContent = diaMes(fim);
+    textoEl.textContent = diaMes(inicio) + ' a ' + diaMes(fim);
+    $('proximosFechamentos').textContent = [1, 2].map(i =>
+      diaMes(new Date(fim.getFullYear(), fim.getMonth() + i, DIA_FECHAMENTO))).join(' e ');
+    const dias = diasAteFechamento(), semana = DIAS_SEMANA[fim.getDay()].toLowerCase();
+    diasEl.classList.toggle('urgente', dias <= 1);
+    diasEl.classList.toggle('alerta', dias === 2);
+    const txt = dias <= 0 ? 'Fecha hoje, ' + semana :
+      dias === 1 ? 'Fecha amanhã, ' + semana :
+      'Faltam ' + dias + ' dias, cai ' + (fim.getDay() % 6 ? 'na ' : 'no ') + semana;
     diasEl.textContent = txt;
   }
 
@@ -1684,7 +1699,16 @@
   }
   $('btnTema').addEventListener('click', () => {
     const atual = document.documentElement.getAttribute('data-tema');
-    aplicarTema(atual === 'claro' ? 'escuro' : 'claro');
+    const raiz = document.documentElement;
+    const trocar = () => {
+      raiz.classList.add('trocando-tema');
+      aplicarTema(atual === 'claro' ? 'escuro' : 'claro');
+      getComputedStyle(raiz).color;
+      requestAnimationFrame(() => requestAnimationFrame(() => raiz.classList.remove('trocando-tema')));
+    };
+    const semMovimento = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if(document.startViewTransition && !semMovimento) document.startViewTransition(trocar);
+    else trocar();
   });
 
   /* ---------------- Relógio ---------------- */
