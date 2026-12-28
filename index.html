@@ -1398,7 +1398,7 @@
     if(m.id === 'dialogo') montarDialogo(m); else $(m.textoId).innerHTML = m.html;
     if(m.tituloId) $(m.tituloId).textContent = m.titulo;
     focoAnterior = document.activeElement;
-    $(m.id).classList.toggle('urgente', m.urgente);
+    $(m.id).classList.toggle('urgente', !!m.urgente);
     $(m.id).classList.remove('oculto');
     travarFundo();
     // Em ação que apaga dados, o foco começa no botão que não apaga
