@@ -145,7 +145,37 @@
   .stats strong{font-size:1.15rem;font-weight:700}
 
   /* ---- Seletor de dia ---- */
-  .dia-escolha{position:relative}
+  .campo-dia,.campo-hora{position:relative}
+  .painel .btn-dia{width:100%;justify-content:space-between;color:var(--txt);background:var(--input);border:1px solid var(--borda-input);border-radius:10px;font-size:.95rem;font-weight:400;padding:9px 12px}
+  .painel .btn-dia:hover,.painel .btn-dia[aria-expanded=true]{background:var(--card2);border-color:var(--foco)}
+  .painel .campo-dia .pop-dia,.pop-hora.direita{left:auto;right:0}
+
+  /* ---- Seletor de hora: no celular, continua o relogio do proprio aparelho ---- */
+  .btn-hora{display:none}
+  @media (hover:hover) and (pointer:fine){
+    .campo-hora input::-webkit-calendar-picker-indicator{display:none}
+    .campo-hora input{padding-right:46px}
+    .btn-hora{
+      display:flex;align-items:center;justify-content:center;position:absolute;top:0;bottom:0;right:4px;width:38px;height:38px;margin:auto;
+      border:0;border-radius:6px;background:none;color:var(--txt);cursor:pointer;
+    }
+    .cartao-hoje .btn-hora{color:var(--tinta);--foco:var(--tinta)}
+    .btn-hora:hover{background:rgba(128,150,155,.22)}
+    .btn-hora:disabled{opacity:.4;cursor:not-allowed}
+    .btn-hora svg{width:20px;height:20px}
+  }
+  .pop-hora{width:min(352px,calc(100vw - 64px))}
+  .pop-hora p{margin:0 0 6px;font-size:.88rem;color:var(--mut)}
+  .pop-hora div + p{margin-top:14px}
+  .grade-hora{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:4px}
+  .grade-minuto{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:3px}
+  .grade-hora button,.grade-minuto button{
+    border:1px solid var(--borda);background:var(--card2);color:var(--txt);border-radius:6px;padding:0;height:32px;
+    font:inherit;font-size:.88rem;font-variant-numeric:tabular-nums;cursor:pointer;
+  }
+  .grade-minuto button{height:27px;font-size:.8rem}
+  .pop-hora button:hover{background:var(--hover-btn)}
+  .pop-hora button[aria-pressed=true]{background:var(--azul);border-color:var(--azul);color:var(--sobre-azul);font-weight:600}
   .btn-dia{
     display:inline-flex;align-items:center;gap:12px;border:2px solid rgba(255,255,255,.5);border-radius:8px;
     background:transparent;color:#fff;font:inherit;font-size:1.05rem;font-weight:600;padding:9px 14px;cursor:pointer;
@@ -285,6 +315,11 @@
     background:var(--input);color:var(--txt);font-size:.95rem;font-family:inherit;
     transition:background .3s,border-color .2s,box-shadow .2s;
   }
+  /* Lista do turno desenhada pelo site (Chrome e Edge atuais) */
+  select,::picker(select){appearance:base-select}
+  ::picker(select){background:var(--card);color:var(--txt);border:1px solid var(--borda-input);border-radius:10px;padding:6px;margin-top:6px;box-shadow:0 14px 36px rgba(0,0,0,.35)}
+  option{padding:9px 12px;border-radius:6px}
+  option:is(:hover,:focus){background:var(--hover-btn)}
   input:disabled{opacity:.45;cursor:not-allowed}
   input[readonly]{opacity:.7;cursor:not-allowed}
   html[data-tema="escuro"] :is(input,select){color-scheme:dark}
@@ -404,6 +439,10 @@
   .modal-conteudo img{width:100%;max-width:320px;border-radius:12px;margin-bottom:16px;border:1px solid var(--borda);}
   .modal-conteudo h3{margin:0 0 8px;font-size:1.2rem;font-weight:600;color:var(--txt)}
   .modal-conteudo p{margin:0 0 20px;font-size:.9rem;color:var(--mut);line-height:1.5}
+  #dialogoTexto{white-space:pre-line;font-size:1rem}
+  #dialogo .acoes{margin:0}
+  .btn.perigo.cheio{background:#c2302a;border-color:#c2302a;color:#fff;font-weight:600}
+  .btn.perigo.cheio:hover{background:#a82520}
   .modal-sucesso h3{color:var(--pos)}
   .modal-fechamento h3{color:var(--aviso)}
   .modal-saldo h3{color:var(--azul)}
@@ -476,12 +515,12 @@
     </div>
   </section>
 
-  <form id="form" class="cartao-hoje" autocomplete="off" aria-labelledby="tituloForm">
+  <form id="form" class="cartao-hoje" autocomplete="off" novalidate aria-labelledby="tituloForm">
     <div class="hoje-topo">
       <div class="hoje-acao">
         <h2 class="hoje-frase" id="tituloForm"></h2>
         <div id="situacaoDia"></div>
-        <div class="dia-escolha">
+        <div class="dia-escolha campo-dia">
           <input type="hidden" id="data">
           <button type="button" class="btn-dia" id="btnDia" aria-haspopup="dialog" aria-expanded="false" aria-controls="popDia">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>
@@ -624,7 +663,9 @@
         <h2>Jornada diária</h2>
         <div class="grid">
           <div><label for="jornada">Duração</label><input type="time" id="jornada" value="08:24"></div>
-          <div><label for="jornadaDe">Válida a partir de</label><input type="date" id="jornadaDe"></div>
+          <div><label id="rotuloJornadaDe">Válida a partir de</label><div class="campo-dia"><input type="hidden" id="jornadaDe">
+            <button type="button" class="btn-dia" id="btnJornadaDe" aria-haspopup="dialog" aria-expanded="false" aria-labelledby="rotuloJornadaDe btnJornadaDeTexto"><span class="num" id="btnJornadaDeTexto"></span>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></button></div></div>
           <button type="button" class="btn" id="btnJornada">Aplicar jornada</button>
         </div>
         <p class="nota">Dias anteriores a essa data mantêm a jornada antiga. Fins de semana, folgas e atestados têm jornada 00:00.</p>
@@ -643,6 +684,22 @@
         </p>
       </section>
 </aside>
+
+<div id="popHora" class="pop-dia pop-hora oculto" role="dialog" aria-label="Escolher o horário">
+  <p>Hora</p><div class="grade-hora" id="gradeHora"></div>
+  <p>Minuto</p><div class="grade-minuto" id="gradeMinuto"></div>
+</div>
+
+<div id="dialogo" class="modal oculto" role="alertdialog" aria-modal="true" aria-labelledby="dialogoTitulo" aria-describedby="dialogoTexto">
+  <div class="modal-conteudo">
+    <h3 id="dialogoTitulo"></h3>
+    <p id="dialogoTexto"></p>
+    <div class="acoes" style="justify-content:center">
+      <button type="button" class="btn" id="dialogoNao"></button>
+      <button type="button" class="btn primario" id="dialogoSim"></button>
+    </div>
+  </div>
+</div>
 
 <div id="alertaGif" class="modal oculto" role="dialog" aria-modal="true">
   <div class="modal-conteudo">
@@ -738,6 +795,7 @@
   const LS_DADOS = 'bancoHoras.dados.v3';
   const LS_REG   = 'bancoHoras.registros.v1';
   const LS_CFG   = 'bancoHoras.config.v1';
+  const LS_RASCUNHO = 'bancoHoras.rascunho.v1';
   const LS_TEMA  = 'bancoHoras.tema.v1';
   const LS_AVISO = 'bancoHoras.avisoFechamento.v1';
 
@@ -960,7 +1018,7 @@
         }catch(e){}
       }
     });
-    if(!achados.length){ alert('Nenhum dado encontrado para recuperar.'); return; }
+    if(!achados.length){ avisar('Nada para recuperar', 'Nenhum lançamento foi encontrado neste navegador.'); return; }
     achados.sort((a,b) => (b.dados._savedAt||0) - (a.dados._savedAt||0));
     const melhor = achados[0];
     aplicarDados(melhor.dados);
@@ -968,7 +1026,7 @@
     safeCall('config na tela', preencherConfig);
     safeCall('form', carregarDiaNoForm);
     safeCall('render', render);
-    alert('Recuperados ' + registros.length + ' lançamento(s) da camada "' + melhor.layer + '".');
+    avisar('Dados recuperados', 'Lançamentos recuperados: ' + registros.length + '.');
   }
 
   /* ============================================================
@@ -1153,7 +1211,45 @@
     render();
   }
 
+  // O que foi digitado e não salvo fica guardado e volta na próxima abertura,
+  // sem depender do aviso de saída do navegador
+  let temRascunho = false;
+  const registroSalvo = iso => JSON.stringify(registros.find(r => r.data === iso) || null);
+  function guardarRascunho(){
+    try{
+      if(formSujo){
+        const r = lerForm();
+        localStorage.setItem(LS_RASCUNHO, JSON.stringify({ base: registroSalvo(r.data), r }));
+        temRascunho = true;
+      } else if(temRascunho){
+        localStorage.removeItem(LS_RASCUNHO);
+        temRascunho = false;
+      }
+    }catch(e){}
+  }
+  function restaurarRascunho(){
+    let d = null;
+    try{ d = JSON.parse(localStorage.getItem(LS_RASCUNHO)); }catch(e){}
+    if(!d || !d.r || !dataValida(d.r.data)) return;
+    temRascunho = true;
+    // Se o dia foi salvo por outra aba nesse meio-tempo, vale o que está salvo
+    if(d.base !== registroSalvo(d.r.data)){ guardarRascunho(); return; }
+    selecionarDiaMantendoRascunho(d.r);
+  }
+  function selecionarDiaMantendoRascunho(r){
+    temRascunho = false;
+    selecionarDia(r.data);
+    CAMPOS_HORA.forEach(c => { $(c).value = r[c] || ''; });
+    $('folga').checked = !!r.folga; $('atestado').checked = !!r.atestado;
+    $('declaracaoBox').open = !!(r.declaracaoInicio || r.declaracaoFim);
+    atualizarDisableForm();
+    formSujo = true;
+    guardarRascunho();
+    atualizarStatusForm(); atualizarPrevisao(); marcarCorretos();
+    $('situacaoDia').textContent = 'Estes horários não tinham sido salvos. Confira e salve.';
+  }
   function atualizarStatusForm(){
+    guardarRascunho();
     if(gravacaoPendente || !Storage.disponivel()) return;
     if(formSujo) setStatusSalvo('● Alterações não salvas', 'salvando');
     else setStatusSalvo(Storage.lsOK ? '✓ Tudo salvo' : '✓ Salvo (sessão)');
@@ -1275,7 +1371,8 @@
   const MODAIS = {
     alertaGif: 'btnFecharAlerta', alertaSaida: 'btnSaidaOk', alertaBigBrain: 'btnBigBrainOk',
     alertaSaldo: 'btnSaldoOk', alertaSucesso: 'btnSucessoOk', alertaFechamento: 'btnFechamentoOk',
-    alertaPermissao: 'btnPermitir', alertaPrograma: 'btnConectar'
+    alertaPermissao: 'btnPermitir', alertaPrograma: 'btnConectar',
+    dialogo: 'dialogoSim'
   };
   const filaModais = [];
   let modalAberto = null, focoAnterior = null;
@@ -1298,18 +1395,21 @@
     if(modalAberto || !filaModais.length) return;
     const m = filaModais.shift();
     modalAberto = m;
-    $(m.textoId).innerHTML = m.html;
+    if(m.id === 'dialogo') montarDialogo(m); else $(m.textoId).innerHTML = m.html;
     if(m.tituloId) $(m.tituloId).textContent = m.titulo;
     focoAnterior = document.activeElement;
     $(m.id).classList.toggle('urgente', m.urgente);
     $(m.id).classList.remove('oculto');
-    $(MODAIS[m.id]).focus();
+    travarFundo();
+    // Em ação que apaga dados, o foco começa no botão que não apaga
+    $(m.perigo ? 'dialogoNao' : MODAIS[m.id]).focus();
     if(m.urgente) Alarme.tocar(m.titulo);
   }
   function esconderModal(){
     Alarme.parar();
     $(modalAberto.id).classList.add('oculto');
     modalAberto = null;
+    travarFundo();
     if(focoAnterior && focoAnterior.focus) focoAnterior.focus();
   }
   function descartarModal(id){
@@ -1321,7 +1421,35 @@
     esconderModal();
     proximoModal();
   }
-  Object.keys(MODAIS).forEach(id => $(MODAIS[id]).addEventListener('click', fecharModal));
+  // Enquanto há pop-up ou painel aberto, o que está atrás não recebe clique nem teclado
+  function travarFundo(){
+    $('pagina').inert = !!(modalAberto || gavetaAberta);
+    $('gavetaAjustes').inert = !!modalAberto;
+  }
+
+  /* Avisos e perguntas do próprio site, no lugar das janelas do navegador */
+  function avisar(titulo, texto){ abrirDialogo({ titulo, texto, sim: 'Entendi' }); }
+  function perguntar(opcoes, aoConfirmar){ abrirDialogo(Object.assign({ nao: 'Cancelar', aoConfirmar }, opcoes)); }
+  function abrirDialogo(d){
+    // Resposta a um clique da pessoa: vem antes dos avisos que esperam na fila
+    filaModais.unshift(Object.assign({ id: 'dialogo', tituloId: 'dialogoTitulo' }, d));
+    proximoModal();
+  }
+  function montarDialogo(m){
+    $('dialogoTexto').textContent = m.texto;
+    $('dialogoSim').textContent = m.sim;
+    $('dialogoSim').className = 'btn ' + (m.perigo ? 'perigo cheio' : 'primario');
+    $('dialogoNao').textContent = m.nao || '';
+    $('dialogoNao').classList.toggle('oculto', !m.nao);
+  }
+  $('dialogoNao').addEventListener('click', fecharModal);
+  $('dialogoSim').addEventListener('click', () => {
+    const m = modalAberto;
+    if(!m || m.id !== 'dialogo') return;
+    esconderModal();
+    try{ if(m.aoConfirmar) m.aoConfirmar(); } finally { proximoModal(); }
+  });
+  Object.keys(MODAIS).filter(id => id !== 'dialogo').forEach(id => $(MODAIS[id]).addEventListener('click', fecharModal));
   document.addEventListener('keydown', e => {
     if(e.key !== 'Escape') return;
     if(modalAberto) fecharModal(); else fecharGaveta();
@@ -1334,7 +1462,7 @@
     gavetaAberta = id;
     $('gavetaFundo').classList.remove('oculto');
     $(id).classList.remove('oculto');
-    $('pagina').inert = true;
+    travarFundo();
     const campo = campoId && $(campoId);
     (campo && !campo.disabled ? campo : $(id).querySelector('[data-fechar]')).focus();
   }
@@ -1342,8 +1470,9 @@
     if(!gavetaAberta) return;
     $(gavetaAberta).classList.add('oculto');
     $('gavetaFundo').classList.add('oculto');
-    $('pagina').inert = false;
     gavetaAberta = null;
+    travarFundo();
+    fecharPopDia(); fecharPopHora();
     if(focoGaveta && focoGaveta.isConnected) focoGaveta.focus();
   }
   $('gavetaFundo').addEventListener('click', fecharGaveta);
@@ -1771,9 +1900,9 @@
   }
 
   /* ---------------- Calendário ---------------- */
-  function htmlDias(ano, mes){
+  function htmlDias(ano, mes, escolhido){
     const diasNoMes = new Date(ano, mes + 1, 0).getDate();
-    const dataForm = $('data').value;
+    const dataForm = escolhido;
     const hoje = hojeISO();
     let html = '<div class="cal-dia vazio"></div>'.repeat(new Date(ano, mes, 1).getDay());
     for(let d = 1; d <= diasNoMes; d++){
@@ -1798,7 +1927,7 @@
   }
   function renderCalendario(){
     $('calTitulo').textContent = MESES[calMes] + ' ' + calAno;
-    $('calGrid').innerHTML = htmlDias(calAno, calMes);
+    $('calGrid').innerHTML = htmlDias(calAno, calMes, $('data').value);
   }
 
   $('calPrev').addEventListener('click', () => {
@@ -1815,46 +1944,62 @@
   }
   // Troca de dia a pedido da pessoa: não descarta digitação sem perguntar
   let diaNoForm = null;
-  function trocarDia(iso){
-    if(formSujo && iso !== diaNoForm && !confirm('Há alterações não salvas em ' + fmtData(diaNoForm) + '. Descartar?')){
-      $('data').value = diaNoForm;
-      return false;
-    }
-    if(formSujo && iso === diaNoForm){ $('data').value = iso; return true; }
-    selecionarDia(iso);
-    return true;
+  function trocarDia(iso, depois){
+    const trocar = () => { selecionarDia(iso); if(depois) depois(); };
+    if(!formSujo){ trocar(); return; }
+    $('data').value = diaNoForm;
+    if(iso === diaNoForm){ if(depois) depois(); return; }
+    perguntar({
+      titulo: 'Descartar alterações?',
+      texto: 'Os horários de ' + fmtData(diaNoForm) + ' ainda não foram salvos.',
+      sim: 'Descartar', nao: 'Continuar editando', perigo: true
+    }, trocar);
   }
   function editarDia(iso){
-    if(trocarDia(iso)) $('form').scrollIntoView({ block: 'start', behavior: 'smooth' });
+    trocarDia(iso, () => $('form').scrollIntoView({ block: 'start', behavior: 'smooth' }));
   }
   $('calHoje').addEventListener('click', () => trocarDia(hojeISO()));
 
   /* ---------------- Seletor de dia ---------------- */
+  let popCampo = 'data', popBotao = $('btnDia');   // campo que o seletor está preenchendo
   let popMes = null;   // primeiro dia do mês aberto no seletor; null = fechado
   const isoDe = d => d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
   const dataDe = iso => new Date(Number(iso.slice(0, 4)), Number(iso.slice(5, 7)) - 1, Number(iso.slice(8, 10)));
   function mostrarMes(d, focarIso){
     popMes = new Date(d.getFullYear(), d.getMonth(), 1);
     $('popTitulo').textContent = MESES[popMes.getMonth()] + ' ' + popMes.getFullYear();
-    $('popGrid').innerHTML = htmlDias(popMes.getFullYear(), popMes.getMonth());
+    $('popGrid').innerHTML = htmlDias(popMes.getFullYear(), popMes.getMonth(), $(popCampo).value);
     const alvo = focarIso && $('popGrid').querySelector('[data-data="' + focarIso + '"]');
     if(alvo) alvo.focus();
   }
-  function abrirPopDia(){
+  function abrirPopDia(campo, botao){
+    fecharPopDia();
+    popCampo = campo; popBotao = botao;
+    botao.closest('.campo-dia').append($('popDia'));
     $('popDia').classList.remove('oculto');
-    $('btnDia').setAttribute('aria-expanded', 'true');
-    mostrarMes(dataDe($('data').value), $('data').value);
+    botao.setAttribute('aria-expanded', 'true');
+    const iso = $(campo).value || hojeISO();
+    mostrarMes(dataDe(iso), iso);
+    $('popDia').scrollIntoView({ block: 'nearest' });
   }
   function fecharPopDia(focar){
     if(!popMes) return;
     popMes = null;
     $('popDia').classList.add('oculto');
     $('popGrid').innerHTML = '';
-    $('btnDia').setAttribute('aria-expanded', 'false');
-    if(focar) $('btnDia').focus();
+    popBotao.setAttribute('aria-expanded', 'false');
+    if(focar) popBotao.focus();
   }
-  function escolherDia(iso){ fecharPopDia(true); trocarDia(iso); }
-  $('btnDia').addEventListener('click', () => popMes ? fecharPopDia() : abrirPopDia());
+  function mostrarJornadaDe(){
+    $('btnJornadaDeTexto').textContent = $('jornadaDe').value ? fmtData($('jornadaDe').value) : 'Escolher';
+  }
+  function escolherDia(iso){
+    fecharPopDia(true);
+    if(popCampo === 'data') trocarDia(iso);
+    else { $(popCampo).value = iso; mostrarJornadaDe(); }
+  }
+  [['data', 'btnDia'], ['jornadaDe', 'btnJornadaDe']].forEach(([campo, id]) =>
+    $(id).addEventListener('click', () => popMes && popCampo === campo ? fecharPopDia() : abrirPopDia(campo, $(id))));
   $('popPrev').addEventListener('click', () => mostrarMes(new Date(popMes.getFullYear(), popMes.getMonth() - 1, 1)));
   $('popNext').addEventListener('click', () => mostrarMes(new Date(popMes.getFullYear(), popMes.getMonth() + 1, 1)));
   $('popHoje').addEventListener('click', () => escolherDia(hojeISO()));
@@ -1883,16 +2028,92 @@
     if(e.key === 'Escape' && !modalAberto){ e.stopPropagation(); fecharPopDia(true); }
   });
   document.addEventListener('pointerdown', e => {
-    if(popMes && !e.target.closest('.dia-escolha')) fecharPopDia();
+    if(popMes && !e.target.closest('#popDia') && !popBotao.contains(e.target)) fecharPopDia();
   });
   document.addEventListener('focusin', e => {
-    if(popMes && !e.target.closest('.dia-escolha')) fecharPopDia();
+    if(popMes && !e.target.closest('#popDia') && !popBotao.contains(e.target)) fecharPopDia();
   });
   $('calGrid').addEventListener('click', e => {
     const btn = e.target.closest('button.cal-dia');
     if(!btn || !btn.dataset.data) return;
     editarDia(btn.dataset.data);
   });
+
+  /* ---------------- Seletor de hora ---------------- */
+  let horaCampo = null, horaInicial = '';
+  const botoesNumero = (n, tipo) => Array.from({ length: n }, (_, i) =>
+    '<button type="button" data-' + tipo + '="' + pad(i) + '" aria-label="' + i + (tipo === 'hora' ? ' horas' : ' minutos') + '">' + pad(i) + '</button>').join('');
+  $('gradeHora').innerHTML = botoesNumero(24, 'hora');
+  $('gradeMinuto').innerHTML = botoesNumero(60, 'minuto');
+
+  document.querySelectorAll('input[type=time]').forEach(inp => {
+    const caixa = document.createElement('div'), b = document.createElement('button');
+    caixa.className = 'campo-hora';
+    inp.replaceWith(caixa);
+    b.type = 'button'; b.className = 'btn-hora';
+    b.setAttribute('aria-label', 'Escolher horário: ' + document.querySelector('label[for=' + inp.id + ']').textContent);
+    b.setAttribute('aria-haspopup', 'dialog'); b.setAttribute('aria-expanded', 'false');
+    b.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></svg>';
+    caixa.append(inp, b);
+    b.addEventListener('click', () => horaCampo === inp ? fecharPopHora(true) : abrirPopHora(inp));
+    // Teclas que abririam o relógio do navegador
+    inp.addEventListener('keydown', e => {
+      if(e.key !== ' ' && e.key !== 'F4' && !(e.altKey && e.key === 'ArrowDown')) return;
+      e.preventDefault();
+      if(getComputedStyle(b).display !== 'none') abrirPopHora(inp);
+    });
+  });
+  const botaoHora = inp => inp.nextElementSibling;
+  function marcarHora(){
+    const [h, m] = horaCampo.value.split(':');
+    $('popHora').querySelectorAll('button').forEach(b =>
+      b.setAttribute('aria-pressed', horaCampo.value !== '' && (b.dataset.hora || b.dataset.minuto) === (b.dataset.hora ? h : m)));
+  }
+  function abrirPopHora(inp){
+    if(inp.disabled) return;
+    fecharPopHora();
+    horaCampo = inp; horaInicial = inp.value;
+    const pop = $('popHora');
+    inp.parentElement.append(pop);
+    pop.classList.remove('oculto', 'direita');
+    pop.classList.toggle('direita', pop.getBoundingClientRect().right > inp.closest('form, .gaveta').getBoundingClientRect().right);
+    botaoHora(inp).setAttribute('aria-expanded', 'true');
+    marcarHora();
+    (pop.querySelector('[aria-pressed=true]') || pop.querySelector('[data-hora="08"]')).focus({ preventScroll: true });
+    pop.scrollIntoView({ block: 'nearest' });
+  }
+  function fecharPopHora(focar){
+    if(!horaCampo) return;
+    const inp = horaCampo;
+    horaCampo = null;
+    $('popHora').classList.add('oculto');
+    botaoHora(inp).setAttribute('aria-expanded', 'false');
+    if(focar) inp.focus();
+    // Só avalia atraso quando a escolha termina
+    if(inp.value !== horaInicial) inp.dispatchEvent(new Event('change', { bubbles: true }));
+  }
+  $('popHora').addEventListener('click', e => {
+    const b = e.target.closest('button');
+    if(!b || !horaCampo) return;
+    const [h, m] = horaCampo.value ? horaCampo.value.split(':') : ['08', '00'];
+    horaCampo.value = (b.dataset.hora || h) + ':' + (b.dataset.minuto || m);
+    horaCampo.dispatchEvent(new Event('input', { bubbles: true }));
+    if(b.dataset.minuto) fecharPopHora(true);
+    else { marcarHora(); $('gradeMinuto').querySelector('[aria-pressed=true]').focus(); }
+  });
+  $('popHora').addEventListener('keydown', e => {
+    const b = e.target.closest('button');
+    if(e.key === 'Escape'){ e.stopPropagation(); fecharPopHora(true); return; }
+    const colunas = b && b.dataset.hora ? 8 : 10;
+    const passo = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -colunas, ArrowDown: colunas }[e.key];
+    if(!b || !passo) return;
+    e.preventDefault();
+    const irmaos = [...b.parentElement.children], alvo = irmaos[irmaos.indexOf(b) + passo];
+    if(alvo) alvo.focus();
+  });
+  ['pointerdown', 'focusin'].forEach(tipo => document.addEventListener(tipo, e => {
+    if(horaCampo && !horaCampo.parentElement.contains(e.target)) fecharPopHora();
+  }));
 
   /* ---------------- Formulário ---------------- */
   function limparAlertas(){
@@ -1913,7 +2134,7 @@
       CAMPOS_HORA.forEach(c => { $(c).value = batidasGuardadas[c]; });
       batidasGuardadas = null;
     }
-    CAMPOS_HORA.forEach(c => { $(c).disabled = bloqueado; });
+    CAMPOS_HORA.forEach(c => { $(c).disabled = bloqueado; botaoHora($(c)).disabled = bloqueado; });
     $('declaracaoBox').classList.toggle('oculto-box', bloqueado);
   }
 
@@ -2096,16 +2317,24 @@
 
   $('btnNovo').addEventListener('click', () => trocarDia(hojeISO()));
 
+  function confirmarExclusao(r){
+    perguntar({
+      titulo: 'Excluir este dia?',
+      texto: 'O lançamento de ' + fmtData(r.data) + ' será apagado e o saldo, recalculado.',
+      sim: 'Excluir', perigo: true
+    }, () => {
+      sincronizar();
+      registros = registros.filter(x => x.data !== r.data);
+      try{ persistirComStatus(); }catch(err){ avisar('A exclusão não foi salva', err.message); }
+      if($('data').value === r.data) carregarDiaNoForm();
+      render();
+    });
+  }
   $('btnExcluir').addEventListener('click', () => {
     if(!editandoId) return;
     const r = registros.find(x => x.id === editandoId);
     if(!r) return;
-    if(confirm('Excluir o lançamento de ' + fmtData(r.data) + '?')){
-      sincronizar();
-      registros = registros.filter(x => x.data !== r.data);
-      try{ persistirComStatus(); }catch(err){ alert('Exclusão NÃO foi salva: ' + err.message); }
-      carregarDiaNoForm(); render();
-    }
+    confirmarExclusao(r);
   });
 
   $('folga').addEventListener('change', () => {
@@ -2141,25 +2370,45 @@
     e.preventDefault();
     try{
       const iso = $('data').value;
-      if(!iso){ alert('Informe uma data.'); return; }
+      if(!iso){ avisar('Falta o dia', 'Escolha o dia antes de salvar.'); return; }
+      const incompleto = CAMPOS_HORA.find(c => $(c).validity.badInput);
+      if(incompleto){
+        avisar('Horário incompleto', 'Digite a hora e os minutos em "' + document.querySelector('label[for=' + incompleto + ']').textContent + '".');
+        return;
+      }
 
       const novoReg = lerForm();
-      const fds = nomeFimDeSemana(iso);
       if(!novoReg.folga && !novoReg.atestado){
         if(!!novoReg.declaracaoInicio !== !!novoReg.declaracaoFim){
-          alert('Preencha o início e o fim da declaração de horas.'); return;
+          avisar('Declaração incompleta', 'Preencha o início e o fim da declaração de horas.'); return;
         }
         if(!diaTemAlgo(novoReg)){
-          alert('Informe pelo menos um horário, uma declaração, ou marque Folga/Atestado.'); return;
+          avisar('Nada para salvar', 'Informe pelo menos um horário, uma declaração, ou marque folga ou atestado.'); return;
         }
         const linha = linhaDoTempo(novoReg);
         if(linha.invalida){
-          alert('Os horários estão fora de ordem. Confira entrada, almoço e saída.'); return;
+          avisar('Horários fora de ordem', 'Confira a entrada, o almoço e a saída.'); return;
         }
         const declVira = temDeclaracao(novoReg) && novoReg.declaracaoFim < novoReg.declaracaoInicio;
-        if((linha.viraDia || declVira) &&
-           !confirm('Há um horário menor que o anterior. O período terminou no dia seguinte?')) return;
+        if(linha.viraDia || declVira){
+          perguntar({
+            titulo: 'Terminou no dia seguinte?',
+            texto: 'Há um horário menor que o anterior. Confirme se o período passou da meia-noite.',
+            sim: 'Sim, passou da meia-noite', nao: 'Corrigir horários'
+          }, () => salvarDia(novoReg));
+          return;
+        }
       }
+      salvarDia(novoReg);
+    }catch(err){ avisarErroAoSalvar(err); }
+  });
+  function avisarErroAoSalvar(err){
+    console.error('Erro ao salvar lançamento:', err);
+    avisar('O dia não foi salvo', 'Tente de novo. Detalhe: ' + (err && err.message ? err.message : err));
+  }
+  function salvarDia(novoReg){
+    try{
+      const iso = novoReg.data, fds = nomeFimDeSemana(iso);
       // Dia já lançado mantém a jornada com que foi registrado
       novoReg.esperado = novoReg.esperado || jornadaDe(iso);
 
@@ -2215,11 +2464,8 @@
         }
         abrirModal('alertaSaldo', 'textoSaldo', html);
       }
-    }catch(err){
-      console.error('Erro ao salvar lançamento:', err);
-      alert('Não foi possível salvar o lançamento.\n\nDetalhe: ' + (err && err.message ? err.message : err));
-    }
-  });
+    }catch(err){ avisarErroAoSalvar(err); }
+  }
 
   /* ---------------- Configurações ---------------- */
   function preencherConfig(){
@@ -2232,11 +2478,12 @@
     const atual = config.jornadas[config.jornadas.length - 1];
     $('jornada').value = minParaHhmm(atual.min);
     $('jornadaDe').value = atual.de === INICIO_TEMPOS ? '' : atual.de;
+    mostrarJornadaDe();
   }
   function salvarConfig(mudar){
     sincronizar();
     mudar();
-    try{ persistirComStatus(); }catch(err){ alert('Configuração NÃO foi salva: ' + err.message); }
+    try{ persistirComStatus(); }catch(err){ avisar('O ajuste não foi salvo', err.message); }
     preencherConfig(); limparAlertas(); atualizarPrevisao(); marcarCorretos(); render();
   }
   $('entradaPrev').addEventListener('change', e => {
@@ -2246,19 +2493,22 @@
   $('tolerancia').addEventListener('change', e => {
     const v = Number(e.target.value);
     if(e.target.value === '' || !Number.isInteger(v) || v < 0 || v > 60){
-      alert('A tolerância deve ser um número inteiro de 0 a 60 minutos.');
+      avisar('Tolerância inválida', 'Use um número inteiro de 0 a 60 minutos.');
       e.target.value = config.tolerancia; return;
     }
     salvarConfig(() => { config.tolerancia = v; });
   });
   $('btnJornada').addEventListener('click', () => {
     const min = hhmmParaMin($('jornada').value), de = $('jornadaDe').value;
-    if(!min || !de){ alert('Informe a duração da jornada e a data em que ela começa a valer.'); return; }
-    if(!confirm('Aplicar jornada de ' + minParaHhmm(min) + ' a partir de ' + fmtData(de) + '? O saldo dos dias a partir dessa data será recalculado.')) return;
-    salvarConfig(() => {
+    if(!min || !de){ avisar('Falta informação', 'Informe a duração da jornada e a data em que ela começa a valer.'); return; }
+    perguntar({
+      titulo: 'Aplicar jornada de ' + minParaHhmm(min) + '?',
+      texto: 'O saldo dos dias a partir de ' + fmtData(de) + ' será recalculado.',
+      sim: 'Aplicar jornada'
+    }, () => salvarConfig(() => {
       config.jornadas = config.jornadas.filter(j => j.de < de).concat({ de, min });
       reaplicarJornada(registros, de);
-    });
+    }));
   });
 
   /* ---------------- Render ---------------- */
@@ -2339,13 +2589,7 @@
       e.stopPropagation();
       const id = btnExc.dataset.excluir;
       const r = registros.find(x => x.id === id);
-      if(r && confirm('Excluir o lançamento de ' + fmtData(r.data) + '?')){
-        sincronizar();
-        registros = registros.filter(x => x.id !== id);
-        try{ persistirComStatus(); }catch(err){ alert('Exclusão NÃO foi salva: ' + err.message); }
-        if($('data').value === r.data) carregarDiaNoForm();
-        render();
-      }
+      if(r) confirmarExclusao(r);
       return;
     }
     const tr = e.target.closest('tr[data-editar]');
@@ -2388,34 +2632,45 @@
         lista.forEach(r => { if(r && dataValida(r.data)) porData.set(r.data, r); });
         if(!porData.size) throw new Error('nenhum lançamento encontrado');
         const ignorados = lista.length - porData.size;
-        if(!confirm('O arquivo tem ' + porData.size + ' lançamento(s). Isso substituirá os registros atuais. Continuar?')) return;
-
-        const antes = { registros, config, ultimoSalvo };
-        try{
-          aplicarDados({ registros: [...porData.values()], config: dados.config || config, _savedAt: antes.ultimoSalvo });
-          persistirComStatus();
-        }catch(err){
-          registros = antes.registros; config = antes.config; ultimoSalvo = antes.ultimoSalvo;
-          throw err;
-        }
-        preencherConfig(); carregarDiaNoForm(); render();
-        alert('Dados importados com sucesso!' +
-          (ignorados ? '\n\n' + ignorados + ' item(ns) ignorado(s) por data inválida ou repetida (vale o último de cada data).' : ''));
+        perguntar({
+          titulo: 'Substituir os lançamentos atuais?',
+          texto: 'Lançamentos no arquivo: ' + porData.size + '. Eles entram no lugar dos que estão no site.',
+          sim: 'Substituir', perigo: registros.length > 0
+        }, () => importar([...porData.values()], dados.config, ignorados));
       }catch(err){
-        alert('Arquivo inválido: ' + (err.message || err));
+        avisar('Arquivo inválido', 'Escolha um backup exportado por este site. Detalhe: ' + (err.message || err));
       }
     };
     reader.readAsText(file);
     e.target.value = '';
   });
 
-  $('btnLimpar').addEventListener('click', () => {
-    if(!registros.length){ alert('Não há dados para apagar.'); return; }
-    if(confirm('Apagar TODOS os registros? Essa ação não pode ser desfeita.')){
-      registros = [];
-      try{ persistirComStatus(); }catch(err){ alert('Não foi possível limpar: ' + err.message); }
-      carregarDiaNoForm(); render();
+  function importar(novos, novaConfig, ignorados){
+    const antes = { registros, config, ultimoSalvo };
+    try{
+      aplicarDados({ registros: novos, config: novaConfig || config, _savedAt: antes.ultimoSalvo });
+      persistirComStatus();
+    }catch(err){
+      registros = antes.registros; config = antes.config; ultimoSalvo = antes.ultimoSalvo;
+      avisar('A importação não foi salva', err.message || String(err));
+      return;
     }
+    preencherConfig(); carregarDiaNoForm(); render();
+    avisar('Dados importados', 'Lançamentos importados: ' + registros.length + '.' +
+      (ignorados ? '\nItens ignorados por data inválida ou repetida: ' + ignorados + '.' : ''));
+  }
+
+  $('btnLimpar').addEventListener('click', () => {
+    if(!registros.length){ avisar('Nada para apagar', 'Ainda não há lançamentos no site.'); return; }
+    perguntar({
+      titulo: 'Apagar todos os lançamentos?',
+      texto: 'Lançamentos que serão apagados: ' + registros.length + '. Não dá para desfazer; exporte um backup antes, se precisar.',
+      sim: 'Apagar tudo', perigo: true
+    }, () => {
+      registros = [];
+      try{ persistirComStatus(); }catch(err){ avisar('Os lançamentos não foram apagados', err.message); }
+      carregarDiaNoForm(); render();
+    });
   });
 
   /* ---------------- Redes de segurança ---------------- */
@@ -2425,11 +2680,7 @@
     if(!gravacaoPendente) return;
     try{ persistir(); atualizarStatusForm(); }catch(e){}
   }
-  window.addEventListener('pagehide', regravarPendente);
-  window.addEventListener('beforeunload', e => {
-    regravarPendente();
-    if(formSujo) e.preventDefault();
-  });
+  window.addEventListener('pagehide', () => { regravarPendente(); guardarRascunho(); });
   setInterval(regravarPendente, 10000);
   window.addEventListener('storage', e => { if(e.key === LS_DADOS) safeCall('sincronizar', sincronizarTela); });
 
@@ -2474,6 +2725,7 @@
     carregarDiaNoForm();
   });
 
+  safeCall('rascunho', restaurarRascunho);
   safeCall('render inicial', render);
   safeCall('atualizar faixa de ponto', atualizarFaixaPonto);
   setInterval(() => safeCall('atualizar faixa (tick)', atualizarFaixaPonto), 60000);
