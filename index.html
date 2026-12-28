@@ -10,7 +10,7 @@
     --bg:#0e1d22; --card:#152a31; --card2:#1b333b; --input:#10232a;
     --borda:#274049; --borda-input:#3a5863;
     --txt:#e8f0f0; --mut:#a3b8bc;
-    --pos:#4ecb8d; --neg:#ff7b72; --azul:#4fb3bf; --sobre-azul:#06242a;
+    --sobre-saldo:#06242a; --pos:#4ecb8d; --neg:#ff7b72; --azul:#4fb3bf; --sobre-azul:#06242a;
     --hover:#1b333b; --hover-btn:#25424b;
     --laranja:#f2b134; --roxo:#b9a5f0;
     --hoje:#0b4a55; --hoje-linha:rgba(255,255,255,.2);
@@ -19,7 +19,7 @@
     --bg:#eef3f3; --card:#ffffff; --card2:#f3f7f7; --input:#ffffff;
     --borda:#d3dede; --borda-input:#b3c4c5;
     --txt:#12303a; --mut:#526b72;
-    --pos:#1a7a4c; --neg:#c2302a; --azul:#0f6674; --sobre-azul:#ffffff;
+    --sobre-saldo:#ffffff; --pos:#1a7a4c; --neg:#c2302a; --azul:#0f6674; --sobre-azul:#ffffff;
     --hover:#f3f7f7; --hover-btn:#e3ecec;
     --laranja:#a86700; --roxo:#6a4bc4;
     --hoje:#0f5560; --hoje-linha:rgba(255,255,255,.24);
@@ -41,7 +41,7 @@
   :is(button,a,input,select,summary):focus-visible{outline:3px solid var(--laranja);outline-offset:2px}
 
   /* ---- Hoje ---- */
-  .cartao-hoje{background:var(--hoje);color:#fff;border-radius:16px;overflow:hidden}
+  .cartao-hoje{background:var(--hoje);color:#fff;border-radius:16px}
   .hoje-topo{display:grid;grid-template-columns:minmax(0,1fr) minmax(250px,330px)}
   .hoje-acao{padding:26px 32px 22px;display:flex;flex-direction:column;justify-content:center;gap:6px}
   .hoje-frase{font-size:clamp(1.4rem,3vw,1.9rem);line-height:1.2;font-weight:600}
@@ -61,7 +61,7 @@
   .link{background:none;border:0;padding:6px 0;font:inherit;font-size:.92rem;color:inherit;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
   .link:hover{text-decoration-thickness:2px}
 
-  .saida-hoje{padding:28px 32px;border-left:1px solid var(--hoje-linha);display:flex;flex-direction:column;justify-content:center;gap:6px;transition:background .3s}
+  .saida-hoje{border-radius:0 16px 0 0;padding:28px 32px;border-left:1px solid var(--hoje-linha);display:flex;flex-direction:column;justify-content:center;gap:6px;transition:background .3s}
   .saida-hoje .rotulo{color:inherit;font-size:.95rem;margin:0}
   .saida-hoje-valor{font-size:clamp(3rem,7vw,4.2rem);font-weight:600;line-height:1}
   .saida-hoje-det{font-size:1rem;line-height:1.4}
@@ -100,19 +100,46 @@
   .so-leitor{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 
   /* ---- Resumo do banco ---- */
-  .resumo{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:20px 44px;align-items:center;padding:24px 32px}
+  .resumo{
+    display:grid;grid-template-columns:minmax(300px,1.1fr) minmax(280px,1fr) minmax(230px,auto);
+    background:var(--card);border:1px solid var(--borda);border-radius:16px;margin-bottom:16px;
+  }
+  .resumo > div{padding:20px 28px}
   .rotulo{display:block;font-size:.88rem;color:var(--mut);margin-bottom:4px}
-  .saldo-valor{font-size:2.6rem;font-weight:600;line-height:1}
+  .saldo-bloco{display:flex;flex-direction:column;justify-content:center;background:var(--mut);color:var(--sobre-saldo);border-radius:15px 0 0 15px}
+  .saldo-card.pos .saldo-bloco{background:var(--pos)}
+  .saldo-card.neg .saldo-bloco{background:var(--neg)}
   .saldo-card.pos,.saldo-card.neg{color:inherit}
-  .saldo-card.pos .saldo-valor{color:var(--pos)}
-  .saldo-card.neg .saldo-valor{color:var(--neg)}
-  .stats{display:flex;gap:14px 32px;flex-wrap:wrap}
-  .stats strong{font-size:1.15rem;font-weight:600}
-  .faixa-ponto{font-size:.88rem;line-height:1.5;text-align:right}
-  .faixa-ponto strong{font-weight:600}
+  .saldo-frase{font-size:1.05rem;font-weight:600}
+  .saldo-valor{font-size:clamp(3rem,7vw,4rem);font-weight:600;line-height:1.05}
+  .saldo-partes{display:flex;flex-wrap:wrap;gap:2px 20px;font-size:.95rem}
+  .faixa-data{font-size:1.5rem;font-weight:600;line-height:1.2}
   .faixa-dias{display:block;font-weight:600}
   .faixa-dias.alerta{color:var(--laranja)}
   .faixa-dias.urgente{color:var(--neg)}
+  .faixa-ponto small{display:block;font-size:.88rem;color:var(--mut);line-height:1.5;margin-top:4px}
+  .stats{border-left:1px solid var(--borda);display:grid;grid-template-columns:auto auto;gap:10px 28px;align-content:center}
+  .stats .rotulo{margin:0}
+  .stats strong{font-size:1.15rem;font-weight:600}
+
+  /* ---- Seletor de dia ---- */
+  .dia-escolha{position:relative}
+  .btn-dia{
+    display:inline-flex;align-items:center;gap:12px;border:2px solid rgba(255,255,255,.5);border-radius:8px;
+    background:transparent;color:#fff;font:inherit;font-size:1.05rem;font-weight:600;padding:9px 14px;cursor:pointer;
+  }
+  .btn-dia:hover,.btn-dia[aria-expanded=true]{background:rgba(255,255,255,.12);border-color:#fff}
+  .btn-dia svg{width:20px;height:20px;flex:none}
+  .pop-dia{
+    position:absolute;top:calc(100% + 8px);left:0;z-index:50;width:min(330px,calc(100vw - 64px));
+    background:var(--card);color:var(--txt);border:1px solid var(--borda-input);border-radius:12px;padding:16px;
+    box-shadow:0 14px 36px rgba(6,24,29,.35);
+  }
+  .pop-atalhos{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px}
+  .cartao-hoje .pop-atalhos .btn:not(.primario){color:var(--txt);border-color:var(--borda-input);background:var(--card2)}
+  .cartao-hoje .pop-atalhos .btn:not(.primario):hover{background:var(--hover-btn)}
+  .cal-grid .cal-dia.fechamento{border:2px solid var(--laranja)}
+  .cal-legenda .lg-fechamento{border:2px solid var(--laranja)}
 
   .aviso-faixa{
     display:flex;align-items:center;gap:12px 16px;flex-wrap:wrap;margin-bottom:12px;
@@ -124,7 +151,6 @@
 
   .registros{display:grid;grid-template-columns:350px minmax(0,1fr);gap:16px;margin-top:16px;align-items:start}
   .painel-topo{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:16px}
-  .registros .resumo{margin:0}
 
   /* ---- Paineis laterais ---- */
   .gaveta-fundo{position:fixed;inset:0;z-index:500;background:rgba(6,24,29,.55)}
@@ -138,8 +164,10 @@
   .gaveta .painel h2{margin-bottom:14px}
   @media (max-width:900px){
     .hoje-topo,.registros,.resumo{grid-template-columns:minmax(0,1fr)}
-    .saida-hoje{border-left:0;border-top:1px solid var(--hoje-linha);padding:20px 24px}
-    .faixa-ponto{text-align:left}
+    .saida-hoje{border-radius:0;border-left:0;border-top:1px solid var(--hoje-linha);padding:20px 24px}
+    .resumo > div{padding:18px 20px}
+    .saldo-bloco{border-radius:15px 15px 0 0}
+    .stats{border-left:0;border-top:1px solid var(--borda)}
   }
   @media (max-width:560px){
     body{padding:0 12px 40px}
@@ -150,7 +178,6 @@
     .regua-legenda{display:block;margin:6px 0 0}
     .passos{grid-template-columns:repeat(2,minmax(0,1fr))}
     .cartao-hoje input[type=time]{font-size:1.1rem;padding:10px 8px;min-width:0}
-    .resumo{padding:20px}
     .painel{padding:16px}
     .regua .hora.meio{display:none}
   }
@@ -404,13 +431,57 @@
   </div>
 
   <main>
+  <section class="resumo saldo-card" id="saldoCard" aria-label="Resumo do banco de horas">
+    <div class="saldo-bloco">
+      <div class="saldo-frase" id="saldoFrase">Seu banco está zerado</div>
+      <div class="saldo-valor num" id="saldoValor">00:00</div>
+      <div class="saldo-partes">
+        <span>Horas a mais: <b class="num" id="saldoMais">00:00</b></span>
+        <span>Horas a menos: <b class="num" id="saldoMenos">00:00</b></span>
+      </div>
+    </div>
+    <div class="faixa-ponto" id="faixaPonto">
+      <span class="rotulo">Fechamento do ponto</span>
+      <div class="faixa-data" id="dataFechamento">—</div>
+      <span class="faixa-dias" id="diasFechamento">—</span>
+      <small id="textoPeriodo"></small>
+      <small id="proximosFechamentos"></small>
+    </div>
+    <div class="stats">
+      <div><span class="rotulo">Trabalhado</span><strong class="num" id="statTrab">00:00</strong></div>
+      <div><span class="rotulo">Jornada exigida</span><strong class="num" id="statEsp">00:00</strong></div>
+      <div><span class="rotulo">Dias completos</span><strong class="num" id="statDias">0</strong></div>
+      <div><span class="rotulo">Em andamento</span><strong class="num" id="statAndamento">0</strong></div>
+    </div>
+  </section>
+
   <form id="form" class="cartao-hoje" autocomplete="off" aria-labelledby="tituloForm">
     <div class="hoje-topo">
       <div class="hoje-acao">
         <h2 class="hoje-frase" id="tituloForm"></h2>
         <div id="situacaoDia"></div>
         <div class="dia-escolha">
-          <label for="data">Dia</label><input type="date" id="data" required>
+          <input type="hidden" id="data">
+          <button type="button" class="btn-dia" id="btnDia" aria-haspopup="dialog" aria-expanded="false" aria-controls="popDia">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>
+            <span class="so-leitor">Escolher o dia:</span><span class="num" id="btnDiaTexto"></span>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="width:14px"><path d="m5 9 7 7 7-7"/></svg>
+          </button>
+          <div class="pop-dia oculto" id="popDia" role="dialog" aria-label="Escolher o dia">
+            <div class="cal-header">
+              <button type="button" class="cal-nav" id="popPrev" aria-label="Mês anterior">‹</button>
+              <div class="cal-titulo" id="popTitulo" aria-live="polite"></div>
+              <button type="button" class="cal-nav" id="popNext" aria-label="Próximo mês">›</button>
+            </div>
+            <div class="cal-diasSemana" aria-hidden="true">
+              <div class="sab">Dom</div><div>Seg</div><div>Ter</div><div>Qua</div><div>Qui</div><div>Sex</div><div class="sab">Sáb</div>
+            </div>
+            <div class="cal-grid" id="popGrid"></div>
+            <div class="pop-atalhos">
+              <button type="button" class="btn" id="popOntem">Ontem</button>
+              <button type="button" class="btn" id="popHoje">Hoje</button>
+            </div>
+          </div>
           <button type="button" class="link" id="btnNovo">Ir para hoje</button>
         </div>
       </div>
@@ -458,23 +529,6 @@
     </div>
   </form>
 
-  <section class="resumo saldo-card" id="saldoCard" aria-label="Resumo do banco de horas">
-    <div>
-      <span class="rotulo">Saldo do banco de horas</span>
-      <div class="saldo-valor num" id="saldoValor">00:00</div>
-    </div>
-    <div class="stats">
-      <div><span class="rotulo">Trabalhado</span><strong class="num" id="statTrab">00:00</strong></div>
-      <div><span class="rotulo">Jornada exigida</span><strong class="num" id="statEsp">00:00</strong></div>
-      <div><span class="rotulo">Dias completos</span><strong class="num" id="statDias">0</strong></div>
-      <div><span class="rotulo">Em andamento</span><strong class="num" id="statAndamento">0</strong></div>
-    </div>
-    <div class="faixa-ponto" id="faixaPonto">
-      <span id="textoPeriodo">Fechamento do ponto: —</span>
-      <span class="faixa-dias" id="diasFechamento">—</span>
-    </div>
-  </section>
-
   <div class="registros">
     <section class="painel">
       <div class="painel-topo"><h2>Calendário</h2></div>
@@ -494,6 +548,7 @@
           <span><i class="lg lg-folga"></i>Folga</span>
           <span><i class="lg lg-atestado"></i>Atestado</span>
           <span><i class="lg lg-sabado"></i>Fim de semana (banco)</span>
+          <span><i class="lg-fechamento"></i>Fechamento</span>
         </div>
     </section>
     <section class="painel">
@@ -1181,7 +1236,10 @@
     if(!textoEl || !diasEl || !faixaEl) return;
     faixaEl.classList.remove('oculto');
     const { inicio, fim } = calcularPeriodoPonto();
-    textoEl.innerHTML = 'Fechamento do ponto: <strong>' + fmtDataObj(inicio) + '</strong> a <strong>' + fmtDataObj(fim) + '</strong>';
+    $('dataFechamento').textContent = fim.getDate() + ' de ' + MESES[fim.getMonth()].toLowerCase() + ' de ' + fim.getFullYear();
+    textoEl.textContent = 'Período: ' + fmtDataObj(inicio) + ' a ' + fmtDataObj(fim);
+    $('proximosFechamentos').textContent = 'Próximos: ' + [1, 2].map(i =>
+      fmtDataObj(new Date(fim.getFullYear(), fim.getMonth() + i, DIA_FECHAMENTO))).join(' e ');
     const dias = diasAteFechamento();
     diasEl.classList.remove('alerta','urgente');
     let txt;
@@ -1547,6 +1605,7 @@
     $('tituloForm').textContent = (hoje ? 'Hoje, ' + semana.toLowerCase() : semana) + ', ' + dia + ' de ' + MESES[mes - 1].toLowerCase() +
       (ano !== d.getFullYear() ? ' de ' + ano : '');
     $('btnNovo').classList.toggle('oculto', hoje);
+    $('btnDiaTexto').textContent = fmtData(r.data);
     $('hojeTurno').textContent = config.entradaPrev + ' às ' +
       minParaHhmm((hhmmParaMin(config.entradaPrev) + jornadaDe(r.data) + ALMOCO_PADRAO) % 1440);
 
@@ -1684,20 +1743,16 @@
   }
 
   /* ---------------- Calendário ---------------- */
-  function renderCalendario(){
-    $('calTitulo').textContent = MESES[calMes] + ' ' + calAno;
-    const primeiroDia = new Date(calAno, calMes, 1);
-    const diasNoMes = new Date(calAno, calMes + 1, 0).getDate();
-    const diaSemanaInicio = primeiroDia.getDay();
+  function htmlDias(ano, mes){
+    const diasNoMes = new Date(ano, mes + 1, 0).getDate();
     const dataForm = $('data').value;
     const hoje = hojeISO();
-    let html = '';
-    for(let i = 0; i < diaSemanaInicio; i++) html += '<div class="cal-dia vazio"></div>';
+    let html = '<div class="cal-dia vazio"></div>'.repeat(new Date(ano, mes, 1).getDay());
     for(let d = 1; d <= diasNoMes; d++){
-      const iso = calAno + '-' + pad(calMes + 1) + '-' + pad(d);
+      const iso = ano + '-' + pad(mes + 1) + '-' + pad(d);
       const reg = registros.find(r => r.data === iso);
 
-      let cls = 'cal-dia';
+      let cls = 'cal-dia', dica = '';
       if(isFimDeSemana(iso)) cls += ' sabado';
       if(reg){
         if(reg.atestado) cls += ' atestado';
@@ -1705,11 +1760,17 @@
         else if(diaCompleto(reg)) cls += ' completo';
         else if(diaTemAlgo(reg)) cls += ' incompleto';
       }
+      if(d === DIA_FECHAMENTO){ cls += ' fechamento'; dica = ' title="Fechamento do ponto"'; }
       if(iso === hoje) cls += ' hoje';
       if(iso === dataForm) cls += ' selecionado';
-      html += '<button type="button" class="' + cls + '" data-data="' + iso + '">' + d + '</button>';
+      html += '<button type="button" class="' + cls + '" data-data="' + iso + '"' + dica +
+        (iso === dataForm ? ' aria-current="date"' : '') + '>' + d + '</button>';
     }
-    $('calGrid').innerHTML = html;
+    return html;
+  }
+  function renderCalendario(){
+    $('calTitulo').textContent = MESES[calMes] + ' ' + calAno;
+    $('calGrid').innerHTML = htmlDias(calAno, calMes);
   }
 
   $('calPrev').addEventListener('click', () => {
@@ -1739,6 +1800,66 @@
     if(trocarDia(iso)) $('form').scrollIntoView({ block: 'start', behavior: 'smooth' });
   }
   $('calHoje').addEventListener('click', () => trocarDia(hojeISO()));
+
+  /* ---------------- Seletor de dia ---------------- */
+  let popMes = null;   // primeiro dia do mês aberto no seletor; null = fechado
+  const isoDe = d => d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+  const dataDe = iso => new Date(Number(iso.slice(0, 4)), Number(iso.slice(5, 7)) - 1, Number(iso.slice(8, 10)));
+  function mostrarMes(d, focarIso){
+    popMes = new Date(d.getFullYear(), d.getMonth(), 1);
+    $('popTitulo').textContent = MESES[popMes.getMonth()] + ' ' + popMes.getFullYear();
+    $('popGrid').innerHTML = htmlDias(popMes.getFullYear(), popMes.getMonth());
+    const alvo = focarIso && $('popGrid').querySelector('[data-data="' + focarIso + '"]');
+    if(alvo) alvo.focus();
+  }
+  function abrirPopDia(){
+    $('popDia').classList.remove('oculto');
+    $('btnDia').setAttribute('aria-expanded', 'true');
+    mostrarMes(dataDe($('data').value), $('data').value);
+  }
+  function fecharPopDia(focar){
+    if(!popMes) return;
+    popMes = null;
+    $('popDia').classList.add('oculto');
+    $('popGrid').innerHTML = '';
+    $('btnDia').setAttribute('aria-expanded', 'false');
+    if(focar) $('btnDia').focus();
+  }
+  function escolherDia(iso){ fecharPopDia(true); trocarDia(iso); }
+  $('btnDia').addEventListener('click', () => popMes ? fecharPopDia() : abrirPopDia());
+  $('popPrev').addEventListener('click', () => mostrarMes(new Date(popMes.getFullYear(), popMes.getMonth() - 1, 1)));
+  $('popNext').addEventListener('click', () => mostrarMes(new Date(popMes.getFullYear(), popMes.getMonth() + 1, 1)));
+  $('popHoje').addEventListener('click', () => escolherDia(hojeISO()));
+  $('popOntem').addEventListener('click', () => {
+    const d = new Date(); d.setDate(d.getDate() - 1);
+    escolherDia(isoDe(d));
+  });
+  $('popGrid').addEventListener('click', e => {
+    const b = e.target.closest('button.cal-dia');
+    if(b) escolherDia(b.dataset.data);
+  });
+  // Setas andam pelos dias; Page Up e Page Down trocam o mês
+  $('popGrid').addEventListener('keydown', e => {
+    const b = e.target.closest('button.cal-dia');
+    const passo = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -7, ArrowDown: 7 }[e.key];
+    const mes = { PageUp: -1, PageDown: 1 }[e.key];
+    if(!b || (!passo && !mes)) return;
+    e.preventDefault();
+    let d = dataDe(b.dataset.data);
+    if(passo) d.setDate(d.getDate() + passo);
+    else d = new Date(d.getFullYear(), d.getMonth() + mes,
+      Math.min(d.getDate(), new Date(d.getFullYear(), d.getMonth() + mes + 1, 0).getDate()));
+    mostrarMes(d, isoDe(d));
+  });
+  $('popDia').addEventListener('keydown', e => {
+    if(e.key === 'Escape' && !modalAberto){ e.stopPropagation(); fecharPopDia(true); }
+  });
+  document.addEventListener('pointerdown', e => {
+    if(popMes && !e.target.closest('.dia-escolha')) fecharPopDia();
+  });
+  document.addEventListener('focusin', e => {
+    if(popMes && !e.target.closest('.dia-escolha')) fecharPopDia();
+  });
   $('calGrid').addEventListener('click', e => {
     const btn = e.target.closest('button.cal-dia');
     if(!btn || !btn.dataset.data) return;
@@ -2114,11 +2235,13 @@
 
   /* ---------------- Render ---------------- */
   function render(){
-    let totalTrab = 0, totalEsp = 0, completos = 0, andamento = 0;
+    let totalTrab = 0, totalEsp = 0, completos = 0, andamento = 0, mais = 0, menos = 0;
     registros.forEach(r => {
       if(diaCompleto(r)){
         totalTrab += trabalhadoMin(r);
         totalEsp  += esperadoEfetivo(r);
+        const dif = trabalhadoMin(r) - esperadoEfetivo(r);
+        if(dif > 0) mais += dif; else menos += dif;
         completos++;
       } else if(diaTemAlgo(r)) andamento++;
     });
@@ -2127,6 +2250,9 @@
     card.classList.remove('pos','neg');
     if(saldo > 0) card.classList.add('pos'); else if(saldo < 0) card.classList.add('neg');
     $('saldoValor').textContent = fmtSaldo(saldo);
+    $('saldoFrase').textContent = saldo > 0 ? 'Você tem horas positivas' : saldo < 0 ? 'Você tem horas negativas' : 'Seu banco está zerado';
+    $('saldoMais').textContent  = fmtSaldo(mais);
+    $('saldoMenos').textContent = fmtSaldo(menos);
     $('statTrab').textContent   = minParaHhmm(totalTrab);
     $('statEsp').textContent    = minParaHhmm(totalEsp);
     $('statDias').textContent   = completos;
