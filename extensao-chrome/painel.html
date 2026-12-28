@@ -6,9 +6,15 @@
   body{box-sizing:border-box;margin:0;width:320px;padding:20px;font-family:"Segoe UI",system-ui,sans-serif;font-size:14px;line-height:1.45;color:#12303a;background:#fff}
   h1{margin:0 0 4px;font-size:14px;font-weight:600}
   #saida{margin:0;font-size:40px;font-weight:700;line-height:1.2;font-variant-numeric:tabular-nums}
-  #detalhe{margin:0 0 18px;color:#48626b}
+  #detalhe{margin:0 0 12px;color:#48626b}
+  ul{margin:0 0 16px;padding:0;list-style:none}
+  li{display:flex;gap:12px;padding:6px 0;border-top:1px solid #dfe7e9}
+  li b{font-variant-numeric:tabular-nums}
+  li.passou{color:#6b8087;text-decoration:line-through}
   button{display:block;width:100%;margin-top:8px;padding:10px;border:1px solid #b8c7cb;border-radius:8px;background:#fff;color:inherit;font:inherit;font-weight:600;cursor:pointer}
   button:hover{background:#eef4f5}
+  #recado{margin:10px 0 0;color:#48626b}
+  #recado:empty{display:none}
   #site{border-color:#ffc53d;background:#ffc53d}
   #site:hover{background:#f5b820}
   button:focus-visible{outline:3px solid #0d5560;outline-offset:2px}
@@ -18,8 +24,12 @@
 <h1>Sua saída hoje</h1>
 <p id="saida">--:--</p>
 <p id="detalhe"></p>
+<ul id="avisos" hidden></ul>
 <button id="site">Abrir o Banco de Horas</button>
-<button id="testar">Testar alerta</button>
+<button id="testar">Testar agora</button>
+<button id="testarDepois">Testar daqui a 1 minuto</button>
+<p id="recado" role="status"></p>
+<script src="horarios.js"></script>
 <script src="painel.js"></script>
 </body>
 </html>

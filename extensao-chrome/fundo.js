@@ -1,59 +1,52 @@
+importScripts('horarios.js');
+
 const SITE = 'https://banco-de-horas-rose.vercel.app/';
-const MINUTO = 60000;
-const LIMITE_BANCO = 120 * MINUTO, AVISO_LIMITE = 5 * MINUTO, VALIDADE = 240 * MINUTO;
 const NOTIFICACAO = 'alerta';
+const TESTE = ['Teste de alerta', 'É assim que você será avisado na hora de sair.'];
 
 // Uma operação por vez: alarme e mensagem do site podem chegar juntos
 let fila = Promise.resolve();
 const emOrdem = fn => (fila = fila.then(fn).catch(e => console.error('[Alerta]', e)));
 
-const hhmm = ms => new Date(ms).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit', hour12: false });
-
-// "AAAA-MM-DD/HH-MM" no horário da máquina, ou null
-function lerSaida(texto){
-  const m = /^(\d{4})-(\d{2})-(\d{2})\/(\d{2})-(\d{2})$/.exec(texto || '');
-  if(!m) return null;
-  const [ano, mes, dia, hora, min] = m.slice(1).map(Number);
-  const d = new Date(ano, mes - 1, dia, hora, min);
-  return d.getMonth() === mes - 1 && d.getDate() === dia && d.getHours() === hora && d.getMinutes() === min ? d.getTime() : null;
-}
-
-async function receber(comando){
-  const [acao, ...resto] = comando.split('/');
-  const saida = resto.join('/');
-  if((acao === 'sair' || acao === 'testar') && lerSaida(saida) !== null) await chrome.storage.local.set({ saida });
-  else if(acao === 'cancelar') await chrome.storage.local.remove('saida');
-  if(acao === 'testar') await disparar('Teste de alerta', 'É assim que você será avisado na hora de sair.');
+async function receber({ saida, motivo }){
+  if(saida && lerSaida(saida) === null) return;
+  await chrome.storage.local.set({ saida: saida || '', motivo: motivo || '' });
   await conferir();
 }
 
-// Dois avisos por dia: na hora de sair e perto do limite de banco. Vale o último já alcançado.
+// Dá o aviso da última etapa já alcançada, uma vez por horário, e agenda a próxima
 async function conferir(){
-  await chrome.alarms.clearAll();
-  const { saida, disparado } = await chrome.storage.local.get(['saida', 'disparado']);
-  const alvo = lerSaida(saida);
-  if(alvo === null) return;
-  const agora = Date.now(), limite = alvo + LIMITE_BANCO, quaseLimite = limite - AVISO_LIMITE;
-  if(agora > alvo + VALIDADE) return;
-  if(agora < alvo){ await chrome.alarms.create('aviso', { when: alvo }); return; }
-  if(agora < quaseLimite) await chrome.alarms.create('aviso', { when: quaseLimite });
+  await chrome.alarms.clear('aviso');
+  const { saida, avisado } = await chrome.storage.local.get(['saida', 'avisado']);
+  const alvo = lerSaida(saida), agora = Date.now();
+  const ativo = alvo !== null && agora <= alvo + VALIDADE * MINUTO;
+  await chrome.action.setBadgeBackgroundColor({ color: '#0d5560' });
+  await chrome.action.setBadgeText({ text: ativo ? 'ON' : '' });
+  if(!ativo) return;
 
-  const aviso = saida + (agora >= quaseLimite ? ' limite' : ' saida');
-  if(disparado === aviso) return;
-  await chrome.storage.local.set({ disparado: aviso });
-  if(agora < quaseLimite) await disparar('Hora de sair!', 'Sua jornada terminou às ' + hhmm(alvo) + '.\nBata o ponto e registre a saída.');
-  else if(agora < limite) await disparar('Limite de banco!', 'O máximo é 2 horas de banco por dia.\nSaia até ' + hhmm(limite) + ' e registre a saída.');
-  else await disparar('Limite de banco!', 'Você atingiu o máximo de 2 horas de banco às ' + hhmm(limite) + '.\nBata o ponto e registre a saída.');
+  const quando = e => alvo + e.em * MINUTO;
+  const proxima = ETAPAS.find(e => quando(e) > agora);
+  if(proxima) await chrome.alarms.create('aviso', { when: quando(proxima) });
+
+  const atual = ETAPAS.filter(e => quando(e) <= agora).length - 1;
+  const chave = saida + '|';
+  if(ETAPAS.findIndex(e => avisado === chave + e.nome) >= atual) return;
+  const etapa = ETAPAS[atual];
+  await chrome.storage.local.set({ avisado: chave + etapa.nome });
+  const falta = Math.max(1, Math.ceil((alvo - agora) / MINUTO));
+  const [titulo, texto] = etapa.aviso(alvo, falta, alvo + LIMITE_BANCO * MINUTO);
+  await disparar(titulo, texto, etapa.sirene);
 }
 
-async function disparar(titulo, texto){
-  await encerrar();
+async function disparar(titulo, texto, comSirene){
+  if(comSirene) await encerrar();
   // Cada aviso é independente: se um falhar, os outros ainda aparecem
   const tentar = async fn => { try{ await fn(); }catch(e){ console.error('[Alerta]', e); } };
   await tentar(() => chrome.notifications.create(NOTIFICACAO, {
     type: 'basic', iconUrl: 'icones/128.png', title: titulo, message: texto,
-    priority: 2, requireInteraction: true, silent: true
+    priority: 2, requireInteraction: true, silent: comSirene
   }));
+  if(!comSirene) return;
   await tentar(async () => {
     const janela = await chrome.windows.create({
       url: 'alerta.html?' + new URLSearchParams({ titulo, texto }), type: 'popup', state: 'maximized'
@@ -76,21 +69,38 @@ async function encerrar(){
 }
 
 async function abrirSite(){
-  const [aba] = await chrome.tabs.query({ url: SITE + '*' });
+  const [aba] = await abasDoSite();
   if(!aba){ await chrome.tabs.create({ url: SITE }); return; }
   await chrome.tabs.update(aba.id, { active: true });
   await chrome.windows.update(aba.windowId, { focused: true });
 }
 
-chrome.runtime.onMessage.addListener(m => {
-  if(typeof m.comando === 'string') emOrdem(() => receber(m.comando));
-  else if(m.acao === 'entendi') emOrdem(async () => { await encerrar(); await abrirSite(); });
-  else if(m.acao === 'site') emOrdem(abrirSite);
-});
-chrome.alarms.onAlarm.addListener(() => emOrdem(conferir));
+const abasDoSite = () => chrome.tabs.query({ url: SITE + '*' });
+
+async function entendi(){
+  await encerrar();
+  for(const aba of await abasDoSite()) await chrome.tabs.sendMessage(aba.id, { acao: 'fechar' }).catch(() => {});
+}
+
+// Site já aberto na instalação: conecta sem precisar recarregar a página
+async function conectarAbas(){
+  for(const aba of await abasDoSite())
+    await chrome.scripting.executeScript({ target: { tabId: aba.id }, files: ['ponte.js'] }).catch(() => {});
+}
+
+const ACOES = {
+  horario: receber,
+  encerrar,
+  entendi: async () => { await entendi(); await abrirSite(); },
+  site: abrirSite,
+  testar: () => disparar(...TESTE, true),
+  testarDepois: () => chrome.alarms.create('teste', { when: Date.now() + MINUTO })
+};
+chrome.runtime.onMessage.addListener(m => { if(Object.hasOwn(ACOES, m.acao)) emOrdem(() => ACOES[m.acao](m)); });
+chrome.alarms.onAlarm.addListener(a => emOrdem(a.name === 'teste' ? ACOES.testar : conferir));
 chrome.runtime.onStartup.addListener(() => emOrdem(conferir));
-chrome.runtime.onInstalled.addListener(() => emOrdem(conferir));
-chrome.notifications.onClicked.addListener(() => emOrdem(async () => { await encerrar(); await abrirSite(); }));
+chrome.runtime.onInstalled.addListener(() => emOrdem(async () => { await conferir(); await conectarAbas(); }));
+chrome.notifications.onClicked.addListener(() => emOrdem(ACOES.entendi));
 chrome.windows.onRemoved.addListener(id => emOrdem(async () => {
-  if((await chrome.storage.session.get('janela')).janela === id) await encerrar();
+  if((await chrome.storage.session.get('janela')).janela === id) await entendi();
 }));

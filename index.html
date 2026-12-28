@@ -145,6 +145,10 @@
   .stats strong{font-size:1.15rem;font-weight:700}
 
   /* ---- Seletor de dia ---- */
+  .como-instalar{margin:12px 0 0;padding-left:20px;font-size:.88rem;line-height:1.5;color:var(--mut)}
+  .como-instalar li + li{margin-top:6px}
+  .como-instalar b{color:var(--txt)}
+
   .campo-dia,.campo-hora{position:relative}
   .painel .btn-dia{width:100%;justify-content:space-between;color:var(--txt);background:var(--input);border:1px solid var(--borda-input);border-radius:10px;font-size:.95rem;font-weight:400;padding:9px 12px}
   .painel .btn-dia:hover,.painel .btn-dia[aria-expanded=true]{background:var(--card2);border-color:var(--foco)}
@@ -494,8 +498,8 @@
     <button type="button" class="btn primario oculto" id="btnAtivarAlertas">Ativar alertas</button>
   </div>
   <div class="aviso-faixa oculto" id="faixaPrograma">
-    <span><b>Instale o alerta do Windows</b> para ser avisado com som mesmo com o navegador fechado.</span>
-    <button type="button" class="btn primario" id="btnVerPrograma">Ver como instalar</button>
+    <span><b>Ative o alerta do Chrome</b> para ser avisado com som mesmo com o site fechado.</span>
+    <button type="button" class="btn primario" id="btnVerPrograma">Ver como ativar</button>
     <button type="button" class="link" id="btnDispensarPrograma">Agora não</button>
   </div>
 
@@ -661,6 +665,22 @@
           <button type="button" class="btn" id="btnTestarAlertas">Testar pop-up, som e notificação</button>
           <button type="button" class="btn oculto" id="btnTestarPrograma">Testar alerta do Windows</button>
         </details>
+      </section>
+
+      <section class="painel oculto" id="painelExtensao">
+        <h2>Alerta do Chrome</h2>
+        <div id="extensaoAtiva" class="oculto">
+          <p class="nota" style="margin:0"><b class="pos">Ativo neste navegador.</b> Avisa mesmo com o site fechado, com o Chrome em execução. Clique no ícone da extensão, no topo do Chrome, para ver os horários de hoje e testar.</p>
+        </div>
+        <div id="extensaoInstalar">
+          <p class="nota" style="margin:0 0 12px">Abre uma janela de alerta e toca a sirene mesmo com o site fechado. Não precisa instalar programa no computador.</p>
+          <a class="btn primario" id="linkExtensao" href="alerta-chrome.zip" download style="display:block;text-align:center;text-decoration:none">Baixar extensão</a>
+          <ol class="como-instalar">
+            <li>Extraia o arquivo em uma pasta fixa, como Documentos.</li>
+            <li>Abra <b>chrome://extensions</b> e ligue o <b>Modo do desenvolvedor</b>.</li>
+            <li>Clique em <b>Carregar sem compactação</b> e escolha a pasta <b>extensao-chrome</b>.</li>
+          </ol>
+        </div>
       </section>
 
       <section class="painel oculto" id="painelPrograma">
@@ -1636,6 +1656,10 @@
 
   /* ---------------- Programa do Windows (alerta-windows/) ---------------- */
   // O site só envia o horário; quem mexe no volume e nas janelas é o programa instalado.
+  // A extensão do Chrome (extensao-chrome/) lê a saída no quadro #saidaHoje e se anuncia aqui
+  const extensaoAtiva = () => !!document.documentElement.dataset.alertaChrome;
+  const aceitaExtensao = () => /Chrome\//.test(navigator.userAgent) && !/Mobile|Android/.test(navigator.userAgent);
+  document.addEventListener('alerta-chrome', () => iniciarPrograma());
   const programaInstalado = () => Storage.get(LS_PROGRAMA) === '1';
   function chamarPrograma(comando){
     const a = document.createElement('a');
@@ -1651,7 +1675,7 @@
   }
   // Chamado a cada gravação; só aciona o programa se o horário mudou
   function sincronizarPrograma(){
-    if(!programaInstalado()) return;
+    if(!programaInstalado() || extensaoAtiva()) return;
     const saida = saidaParaPrograma(), ultimo = Storage.get(LS_PROGRAMA_ENVIO) || '';
     if(saida === ultimo) return;
     Storage.set(LS_PROGRAMA_ENVIO, saida);
@@ -1671,11 +1695,14 @@
         'Falta conectar ao site. Clique abaixo, marque <strong>Sempre permitir</strong> e confirme em <strong>Abrir</strong>. O alerta de teste vai tocar alto.');
     }
     $('faixaPrograma').classList.toggle('oculto',
-      programaInstalado() || !/Windows/.test(navigator.userAgent) || Storage.get(LS_PROGRAMA_DISPENSADO) === '1');
-    $('painelPrograma').classList.toggle('oculto', programaInstalado() || !/Windows/.test(navigator.userAgent));
-    $('btnTestarPrograma').classList.toggle('oculto', !programaInstalado());
+      extensaoAtiva() || programaInstalado() || !aceitaExtensao() || Storage.get(LS_PROGRAMA_DISPENSADO) === '1');
+    $('painelExtensao').classList.toggle('oculto', !aceitaExtensao());
+    $('extensaoAtiva').classList.toggle('oculto', !extensaoAtiva());
+    $('extensaoInstalar').classList.toggle('oculto', extensaoAtiva());
+    $('painelPrograma').classList.toggle('oculto', extensaoAtiva() || programaInstalado() || !/Windows/.test(navigator.userAgent));
+    $('btnTestarPrograma').classList.toggle('oculto', extensaoAtiva() || !programaInstalado());
   }
-  $('btnVerPrograma').addEventListener('click', () => abrirGaveta('gavetaAjustes', 'linkPrograma'));
+  $('btnVerPrograma').addEventListener('click', () => abrirGaveta('gavetaAjustes', 'linkExtensao'));
   $('btnDispensarPrograma').addEventListener('click', () => {
     Storage.set(LS_PROGRAMA_DISPENSADO, '1');
     iniciarPrograma();

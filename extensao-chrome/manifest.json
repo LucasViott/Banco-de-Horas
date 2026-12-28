@@ -1,16 +1,40 @@
 {
   "manifest_version": 3,
   "name": "Alerta do Banco de Horas",
-  "version": "1.0.0",
-  "description": "Avisa na hora de sair e 5 minutos antes do limite de 2 horas de banco, mesmo com o site fechado.",
+  "version": "1.1.0",
+  "description": "Avisa a hora de sair e o limite de 2 horas de banco, mesmo com o site fechado.",
   "minimum_chrome_version": "116",
-  "icons": { "16": "icones/16.png", "48": "icones/48.png", "128": "icones/128.png" },
-  "action": { "default_popup": "painel.html", "default_title": "Alerta do Banco de Horas" },
-  "background": { "service_worker": "fundo.js" },
-  "permissions": ["alarms", "background", "notifications", "offscreen", "storage"],
-  "host_permissions": ["https://banco-de-horas-rose.vercel.app/*"],
+  "icons": {
+    "16": "icones/16.png",
+    "48": "icones/48.png",
+    "128": "icones/128.png"
+  },
+  "action": {
+    "default_popup": "painel.html",
+    "default_title": "Alerta do Banco de Horas"
+  },
+  "background": {
+    "service_worker": "fundo.js"
+  },
+  "permissions": [
+    "alarms",
+    "background",
+    "notifications",
+    "offscreen",
+    "scripting",
+    "storage"
+  ],
+  "host_permissions": [
+    "https://banco-de-horas-rose.vercel.app/*"
+  ],
   "content_scripts": [
-    { "matches": ["https://banco-de-horas-rose.vercel.app/*"], "js": ["ponte.js"], "run_at": "document_start" },
-    { "matches": ["https://banco-de-horas-rose.vercel.app/*"], "js": ["site.js"], "run_at": "document_start", "world": "MAIN" }
+    {
+      "matches": [
+        "https://banco-de-horas-rose.vercel.app/*"
+      ],
+      "js": [
+        "ponte.js"
+      ]
+    }
   ]
 }
