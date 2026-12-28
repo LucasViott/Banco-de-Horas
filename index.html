@@ -150,32 +150,43 @@
   .painel .btn-dia:hover,.painel .btn-dia[aria-expanded=true]{background:var(--card2);border-color:var(--foco)}
   .painel .campo-dia .pop-dia,.pop-hora.direita{left:auto;right:0}
 
-  /* ---- Seletor de hora: no celular, continua o relogio do proprio aparelho ---- */
-  .btn-hora{display:none}
-  @media (hover:hover) and (pointer:fine){
-    .campo-hora input::-webkit-calendar-picker-indicator{display:none}
-    .campo-hora input{padding-right:46px}
-    .btn-hora{
-      display:flex;align-items:center;justify-content:center;position:absolute;top:0;bottom:0;right:4px;width:38px;height:38px;margin:auto;
-      border:0;border-radius:6px;background:none;color:var(--txt);cursor:pointer;
-    }
-    .cartao-hoje .btn-hora{color:var(--tinta);--foco:var(--tinta)}
-    .btn-hora:hover{background:rgba(128,150,155,.22)}
-    .btn-hora:disabled{opacity:.4;cursor:not-allowed}
-    .btn-hora svg{width:20px;height:20px}
+  /* ---- Seletor de hora por rolagem ---- */
+  .campo-hora input::-webkit-calendar-picker-indicator{display:none}
+  .campo-hora input{padding-right:46px;cursor:pointer}
+  .campo-hora input[readonly]{opacity:1;cursor:pointer}
+  .btn-hora{
+    display:flex;align-items:center;justify-content:center;position:absolute;top:0;bottom:0;right:4px;width:38px;height:38px;margin:auto;
+    border:0;border-radius:6px;background:none;color:var(--txt);cursor:pointer;
   }
-  .pop-hora{width:min(352px,calc(100vw - 64px))}
-  .pop-hora p{margin:0 0 6px;font-size:.88rem;color:var(--mut)}
-  .pop-hora div + p{margin-top:14px}
-  .grade-hora{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:4px}
-  .grade-minuto{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:3px}
-  .grade-hora button,.grade-minuto button{
-    border:1px solid var(--borda);background:var(--card2);color:var(--txt);border-radius:6px;padding:0;height:32px;
-    font:inherit;font-size:.88rem;font-variant-numeric:tabular-nums;cursor:pointer;
+  .cartao-hoje .btn-hora{color:var(--tinta);--foco:var(--tinta)}
+  .btn-hora:hover{background:rgba(128,150,155,.22)}
+  .btn-hora:disabled{opacity:.4;cursor:not-allowed}
+  .btn-hora svg{width:20px;height:20px}
+  .pop-hora{width:min(264px,calc(100vw - 64px))}
+  .roletes{position:relative;display:grid;grid-template-columns:1fr 1fr;column-gap:28px}
+  .roletes::before{content:'';position:absolute;left:0;right:0;top:108px;height:44px;border-radius:8px;background:var(--azul)}
+  .roletes::after{content:':';position:absolute;left:50%;top:108px;transform:translateX(-50%);line-height:40px;font-size:1.6rem;font-weight:700;color:var(--sobre-azul)}
+  .roletes p{margin:0;height:20px;line-height:20px;text-align:center;font-size:.88rem;color:var(--mut)}
+  .rolete{
+    position:relative;grid-row:2;height:220px;overflow-y:scroll;overscroll-behavior:contain;scroll-snap-type:y mandatory;scrollbar-width:none;
+    border-radius:8px;cursor:grab;user-select:none;-webkit-user-select:none;
+    -webkit-mask-image:linear-gradient(transparent,#000 40%,#000 60%,transparent);mask-image:linear-gradient(transparent,#000 40%,#000 60%,transparent);
   }
-  .grade-minuto button{height:27px;font-size:.8rem}
-  .pop-hora button:hover{background:var(--hover-btn)}
-  .pop-hora button[aria-pressed=true]{background:var(--azul);border-color:var(--azul);color:var(--sobre-azul);font-weight:600}
+  .rolete::-webkit-scrollbar{display:none}
+  .rolete.arrastando{cursor:grabbing}
+  .rolete:is(.arrastando,.animando){scroll-snap-type:none}
+  .rolete:focus-visible{outline:none}
+  .roletes p:has(+ .rolete:focus-visible){color:var(--txt);font-weight:700;text-decoration:underline;text-underline-offset:4px}
+  .rolete span{
+    display:block;height:44px;line-height:44px;scroll-snap-align:center;text-align:center;
+    font-size:1.2rem;font-variant-numeric:tabular-nums;color:var(--txt);
+  }
+  .rolete span:first-child{margin-top:88px}
+  .rolete span:last-child{margin-bottom:88px}
+  .rolete span.atual{font-size:1.6rem;font-weight:700;color:var(--sobre-azul)}
+  .pop-hora .acoes{margin-top:14px;flex-wrap:nowrap}
+  .pop-hora .acoes .primario{flex:1}
+  .cartao-hoje .pop-hora .btn:not(.primario){color:var(--txt);border-color:var(--borda-input);background:var(--card2)}
   .btn-dia{
     display:inline-flex;align-items:center;gap:12px;border:2px solid rgba(255,255,255,.5);border-radius:8px;
     background:transparent;color:#fff;font:inherit;font-size:1.05rem;font-weight:600;padding:9px 14px;cursor:pointer;
@@ -686,8 +697,14 @@
 </aside>
 
 <div id="popHora" class="pop-dia pop-hora oculto" role="dialog" aria-label="Escolher o horário">
-  <p>Hora</p><div class="grade-hora" id="gradeHora"></div>
-  <p>Minuto</p><div class="grade-minuto" id="gradeMinuto"></div>
+  <div class="roletes">
+    <p>Hora</p><div class="rolete" id="roleteHora" tabindex="0" role="spinbutton" aria-label="Hora" aria-valuemin="0" aria-valuemax="23"></div>
+    <p>Minuto</p><div class="rolete" id="roleteMinuto" tabindex="0" role="spinbutton" aria-label="Minuto" aria-valuemin="0" aria-valuemax="59"></div>
+  </div>
+  <div class="acoes">
+    <button type="button" class="btn" id="btnLimparHora">Limpar</button>
+    <button type="button" class="btn primario" id="btnUsarHora"></button>
+  </div>
 </div>
 
 <div id="dialogo" class="modal oculto" role="alertdialog" aria-modal="true" aria-labelledby="dialogoTitulo" aria-describedby="dialogoTexto">
@@ -2041,10 +2058,123 @@
 
   /* ---------------- Seletor de hora ---------------- */
   let horaCampo = null, horaInicial = '';
-  const botoesNumero = (n, tipo) => Array.from({ length: n }, (_, i) =>
-    '<button type="button" data-' + tipo + '="' + pad(i) + '" aria-label="' + i + (tipo === 'hora' ? ' horas' : ' minutos') + '">' + pad(i) + '</button>').join('');
-  $('gradeHora').innerHTML = botoesNumero(24, 'hora');
-  $('gradeMinuto').innerHTML = botoesNumero(60, 'minuto');
+  const semToquePreciso = !(window.matchMedia && matchMedia('(hover:hover) and (pointer:fine)').matches);
+
+  // Rolete que dá a volta: os números se repetem e, parado, ele volta ao meio
+  const ALTURA_ITEM = 44, VOLTAS = 5;
+  function criarRolete(id, total){
+    const el = $(id);
+    let pos = 0, animando = false, timer = null, arraste = null, acumulado = 0, arrastou = false, tocando = false;
+    el.innerHTML = Array.from({ length: total * VOLTAS }, (_, i) => '<span aria-hidden="true">' + pad(i % total) + '</span>').join('');
+    const valor = () => pos % total;
+    function marcar(nova){
+      el.children[pos].classList.remove('atual');
+      pos = Math.max(0, Math.min(total * VOLTAS - 1, nova));
+      el.children[pos].classList.add('atual');
+      el.setAttribute('aria-valuenow', valor());
+      mostrarHoraEscolhida();
+    }
+    function pararAnimacao(){
+      animando = false;
+      el.classList.remove('animando');
+    }
+    function ir(valorNovo){
+      marcar(Math.floor(VOLTAS / 2) * total + valorNovo);
+      el.scrollTop = pos * ALTURA_ITEM;
+      pararAnimacao();
+    }
+    // O número escolhido vale na hora; a animação só alcança ele
+    function rolarPara(nova){
+      marcar(nova);
+      if(animando) return;
+      animando = true;
+      el.classList.add('animando');
+      const parado = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+      let y = el.scrollTop;
+      const quadro = () => {
+        if(!animando) return;
+        const falta = pos * ALTURA_ITEM - y;
+        if(!horaCampo || parado || Math.abs(falta) < 1){ ir(valor()); return; }
+        y += falta * .3;
+        el.scrollTop = y;
+        requestAnimationFrame(quadro);
+      };
+      quadro();
+    }
+    // Rolagem com o dedo: perto das pontas, volta ao meio depois que para
+    function aguardarParada(){
+      clearTimeout(timer);
+      timer = setTimeout(() => {
+        if(!horaCampo || arraste || animando) return;
+        if(tocando){ aguardarParada(); return; }
+        if(pos < total || pos >= total * (VOLTAS - 1)) ir(valor());
+      }, 180);
+    }
+    el.addEventListener('touchstart', () => { tocando = true; }, { passive: true });
+    ['touchend', 'touchcancel'].forEach(tipo => el.addEventListener(tipo, e => { tocando = e.touches.length > 0; }));
+    el.addEventListener('scroll', () => {
+      if(!horaCampo || animando) return;
+      marcar(Math.round(el.scrollTop / ALTURA_ITEM));
+      aguardarParada();
+    });
+    // Um número por giro da roda do mouse
+    el.addEventListener('wheel', e => {
+      e.preventDefault();
+      const d = e.deltaMode ? e.deltaY * ALTURA_ITEM : e.deltaY;
+      acumulado += Math.max(-ALTURA_ITEM, Math.min(ALTURA_ITEM, d));
+      const passos = Math.trunc(acumulado / ALTURA_ITEM);
+      if(!passos) return;
+      acumulado -= passos * ALTURA_ITEM;
+      rolarPara(pos + passos);
+    }, { passive: false });
+    el.addEventListener('pointerdown', e => {
+      pararAnimacao(); arrastou = false;
+      if(e.pointerType !== 'mouse' || e.button !== 0) return;
+      arraste = { y: e.clientY, topo: el.scrollTop };
+      el.setPointerCapture(e.pointerId);
+    });
+    el.addEventListener('pointermove', e => {
+      if(!arraste) return;
+      if(Math.abs(e.clientY - arraste.y) > 4){ arrastou = true; el.classList.add('arrastando'); }
+      if(arrastou) el.scrollTop = arraste.topo + arraste.y - e.clientY;
+    });
+    ['pointerup', 'pointercancel'].forEach(tipo => el.addEventListener(tipo, () => {
+      if(!arraste) return;
+      arraste = null;
+      el.classList.remove('arrastando');
+      if(arrastou) rolarPara(Math.round(el.scrollTop / ALTURA_ITEM));
+    }));
+    // Clicar em um número leva até ele
+    el.addEventListener('click', e => {
+      if(arrastou){ arrastou = false; return; }
+      const passos = Math.floor((e.clientY - el.getBoundingClientRect().top) / ALTURA_ITEM) - 2;
+      if(passos) rolarPara(pos + passos);
+    });
+    el.addEventListener('keydown', e => {
+      const passo = { ArrowUp: -1, ArrowDown: 1, PageUp: -5, PageDown: 5 }[e.key];
+      if(!passo) return;
+      e.preventDefault();
+      rolarPara(pos + passo);
+    });
+    return { el, ir, valor };
+  }
+  let roleteHora = null, roleteMinuto = null;
+  const horaEscolhida = () => pad(roleteHora.valor()) + ':' + pad(roleteMinuto.valor());
+  function mostrarHoraEscolhida(){
+    if(horaCampo && roleteHora && roleteMinuto) $('btnUsarHora').textContent = 'Usar ' + horaEscolhida();
+  }
+  roleteHora = criarRolete('roleteHora', 24);
+  roleteMinuto = criarRolete('roleteMinuto', 60);
+
+  // Campo vazio: o rolete começa no horário previsto, sem preencher nada
+  function horaSugerida(id){
+    const jornada = hhmmParaMin(config.entradaPrev) + jornadaDe(hojeISO()) + ALMOCO_PADRAO;
+    if(id === 'entrada') return config.entradaPrev;
+    if(id === 'saidaAlmoco') return '12:00';
+    if(id === 'voltaAlmoco') return $('saidaAlmoco').value ? minParaHhmm((hhmmParaMin($('saidaAlmoco').value) + ALMOCO_PADRAO) % 1440) : '13:00';
+    if(id === 'saida') return (calcularSaidaPrevista() || { hhmm: minParaHhmm(jornada % 1440) }).hhmm;
+    return '08:00';
+  }
 
   document.querySelectorAll('input[type=time]').forEach(inp => {
     const caixa = document.createElement('div'), b = document.createElement('button');
@@ -2055,62 +2185,64 @@
     b.setAttribute('aria-haspopup', 'dialog'); b.setAttribute('aria-expanded', 'false');
     b.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></svg>';
     caixa.append(inp, b);
-    b.addEventListener('click', () => horaCampo === inp ? fecharPopHora(true) : abrirPopHora(inp));
+    b.addEventListener('click', () => horaCampo === inp ? fecharPopHora(true) : abrirPopHora(inp, true));
+    // No toque, abre os roletes no lugar do relógio e do teclado do aparelho
+    if(semToquePreciso) inp.readOnly = true;
+    inp.addEventListener('click', () => { if(horaCampo !== inp) abrirPopHora(inp); });
+    // Quem prefere digitar segue digitando no campo
+    inp.addEventListener('input', () => { if(horaCampo === inp) fecharPopHora(false, true); });
     // Teclas que abririam o relógio do navegador
     inp.addEventListener('keydown', e => {
+      if(horaCampo === inp && /^(\d|Backspace|Delete)$/.test(e.key)){ fecharPopHora(false, true); return; }
       if(e.key !== ' ' && e.key !== 'F4' && !(e.altKey && e.key === 'ArrowDown')) return;
       e.preventDefault();
-      if(getComputedStyle(b).display !== 'none') abrirPopHora(inp);
+      abrirPopHora(inp, true);
+    });
+    caixa.addEventListener('keydown', e => {
+      if(horaCampo !== inp) return;
+      if(e.key === 'Escape'){ e.stopPropagation(); fecharPopHora(true, true); }
+      else if(e.key === 'Enter' && !e.target.closest('button')){ e.preventDefault(); usarHora(horaEscolhida()); }
     });
   });
   const botaoHora = inp => inp.nextElementSibling;
-  function marcarHora(){
-    const [h, m] = horaCampo.value.split(':');
-    $('popHora').querySelectorAll('button').forEach(b =>
-      b.setAttribute('aria-pressed', horaCampo.value !== '' && (b.dataset.hora || b.dataset.minuto) === (b.dataset.hora ? h : m)));
-  }
-  function abrirPopHora(inp){
+  function abrirPopHora(inp, focarRolete){
     if(inp.disabled) return;
     fecharPopHora();
-    horaCampo = inp; horaInicial = inp.value;
+    horaCampo = inp;
+    horaInicial = inp.value || horaSugerida(inp.id);
     const pop = $('popHora');
     inp.parentElement.append(pop);
     pop.classList.remove('oculto', 'direita');
     pop.classList.toggle('direita', pop.getBoundingClientRect().right > inp.closest('form, .gaveta').getBoundingClientRect().right);
     botaoHora(inp).setAttribute('aria-expanded', 'true');
-    marcarHora();
-    (pop.querySelector('[aria-pressed=true]') || pop.querySelector('[data-hora="08"]')).focus({ preventScroll: true });
+    $('btnLimparHora').classList.toggle('oculto', !inp.value);
+    const [h, m] = horaInicial.split(':').map(Number);
+    roleteHora.ir(h); roleteMinuto.ir(m);
+    if(focarRolete) roleteHora.el.focus({ preventScroll: true });
     pop.scrollIntoView({ block: 'nearest' });
   }
-  function fecharPopHora(focar){
+  // Clicar fora mantém o que foi rolado; Esc descarta
+  function fecharPopHora(focar, descartar){
     if(!horaCampo) return;
-    const inp = horaCampo;
+    const inp = horaCampo, escolhida = horaEscolhida();
     horaCampo = null;
     $('popHora').classList.add('oculto');
     botaoHora(inp).setAttribute('aria-expanded', 'false');
     if(focar) inp.focus();
-    // Só avalia atraso quando a escolha termina
-    if(inp.value !== horaInicial) inp.dispatchEvent(new Event('change', { bubbles: true }));
+    if(!descartar && escolhida !== horaInicial) preencherHora(inp, escolhida);
   }
-  $('popHora').addEventListener('click', e => {
-    const b = e.target.closest('button');
-    if(!b || !horaCampo) return;
-    const [h, m] = horaCampo.value ? horaCampo.value.split(':') : ['08', '00'];
-    horaCampo.value = (b.dataset.hora || h) + ':' + (b.dataset.minuto || m);
-    horaCampo.dispatchEvent(new Event('input', { bubbles: true }));
-    if(b.dataset.minuto) fecharPopHora(true);
-    else { marcarHora(); $('gradeMinuto').querySelector('[aria-pressed=true]').focus(); }
-  });
-  $('popHora').addEventListener('keydown', e => {
-    const b = e.target.closest('button');
-    if(e.key === 'Escape'){ e.stopPropagation(); fecharPopHora(true); return; }
-    const colunas = b && b.dataset.hora ? 8 : 10;
-    const passo = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -colunas, ArrowDown: colunas }[e.key];
-    if(!b || !passo) return;
-    e.preventDefault();
-    const irmaos = [...b.parentElement.children], alvo = irmaos[irmaos.indexOf(b) + passo];
-    if(alvo) alvo.focus();
-  });
+  function usarHora(valor){
+    const inp = horaCampo;
+    fecharPopHora(true, true);
+    preencherHora(inp, valor);
+  }
+  function preencherHora(inp, valor){
+    if(inp.value === valor) return;
+    inp.value = valor;
+    ['input', 'change'].forEach(tipo => inp.dispatchEvent(new Event(tipo, { bubbles: true })));
+  }
+  $('btnUsarHora').addEventListener('click', () => usarHora(horaEscolhida()));
+  $('btnLimparHora').addEventListener('click', () => usarHora(''));
   ['pointerdown', 'focusin'].forEach(tipo => document.addEventListener(tipo, e => {
     if(horaCampo && !horaCampo.parentElement.contains(e.target)) fecharPopHora();
   }));
