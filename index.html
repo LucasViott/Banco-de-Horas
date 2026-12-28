@@ -30,7 +30,8 @@
     color:var(--txt); background:var(--bg); min-height:100vh;
   }
   /* Bahnschrift vem com o Windows 10 e 11: numeros de relogio sem baixar fonte */
-  h1,h2,.num{font-family:Bahnschrift,"DIN Alternate","Roboto Condensed","Segoe UI",system-ui,sans-serif;font-variant-numeric:tabular-nums}
+  h1,h2,.num{font-family:Bahnschrift,"DIN Alternate","Roboto Condensed","Segoe UI",system-ui,sans-serif}
+  .num{font-variant-numeric:tabular-nums}
   .wrap{max-width:1180px;margin:0 auto}
   .topo{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding:16px 0}
   .topo-acoes{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
@@ -42,19 +43,21 @@
   /* ---- Hoje ---- */
   .cartao-hoje{background:var(--hoje);color:#fff;border-radius:16px;overflow:hidden}
   .hoje-topo{display:grid;grid-template-columns:minmax(0,1fr) minmax(250px,330px)}
-  .hoje-acao{padding:28px 32px 24px}
-  .hoje-data{display:flex;gap:14px;align-items:baseline;flex-wrap:wrap;font-size:.95rem}
-  .hoje-data .num{font-size:1.05rem}
-  .hoje-frase{font-size:clamp(1.5rem,3.4vw,2.1rem);line-height:1.15;margin:10px 0 20px;font-weight:600}
-  .btn-bater{
-    display:inline-flex;align-items:center;gap:18px;border:0;border-radius:10px;cursor:pointer;
-    background:#ffc845;color:#12303a;font:inherit;font-weight:700;font-size:1.2rem;padding:18px 26px;
-    transition:background .15s;
-  }
-  .btn-bater:hover{background:#ffd673}
-  .btn-bater:disabled{opacity:.6;cursor:default}
-  .btn-bater .num{font-size:1.35rem;font-weight:600;border-left:2px solid rgba(18,48,58,.25);padding-left:18px}
-  .hoje-links{display:flex;gap:6px 20px;flex-wrap:wrap;margin-top:16px}
+  .hoje-acao{padding:26px 32px 22px;display:flex;flex-direction:column;justify-content:center;gap:6px}
+  .hoje-frase{font-size:clamp(1.4rem,3vw,1.9rem);line-height:1.2;font-weight:600}
+  .dia-escolha{display:flex;gap:10px 14px;align-items:center;flex-wrap:wrap;margin-top:12px}
+  .dia-escolha label{margin:0;color:inherit;font-size:.95rem}
+  .dia-escolha input[type=date]{width:auto}
+  .cartao-hoje :is(input[type=date],input[type=time]){background:#fff;color:#12303a;border:2px solid #fff;color-scheme:light}
+  .cartao-hoje input[type=time]{font-size:1.3rem;font-weight:600;font-family:Bahnschrift,"DIN Alternate","Roboto Condensed","Segoe UI",system-ui,sans-serif;padding:9px 12px}
+  .cartao-hoje input.correto{border-color:#4ecb8d}
+  .cartao-hoje input.divergente{border-color:#ffc845}
+  .cartao-hoje input.antecipado{border-color:#b9a5f0}
+  .cartao-hoje :is(.btn.primario){background:#ffc845;border-color:#ffc845;color:#12303a;font-size:1.05rem;padding:13px 24px}
+  .cartao-hoje .btn:not(.primario){background:transparent;color:#fff;border-color:rgba(255,255,255,.5)}
+  .cartao-hoje .btn:not(.primario):hover{background:rgba(255,255,255,.12)}
+  .cartao-hoje .check input{color-scheme:light}
+  .cartao-hoje .check{color:#fff;margin:0;font-size:.95rem}
   .link{background:none;border:0;padding:6px 0;font:inherit;font-size:.92rem;color:inherit;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
   .link:hover{text-decoration-thickness:2px}
 
@@ -78,16 +81,23 @@
   .regua .agora-marca{width:2px;background:#fff;top:-7px;bottom:-5px}
   .regua .agora-marca span{position:absolute;bottom:100%;left:50%;transform:translateX(-50%);font-size:.78rem;white-space:nowrap}
   .regua .hora{top:100%;bottom:auto;transform:translateX(-50%);font-size:.78rem;padding-top:4px;opacity:.85}
-  .passos{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;list-style:none;margin:0;padding:0}
-  .passo{
-    width:100%;text-align:left;font:inherit;color:inherit;cursor:pointer;
-    background:none;border:1px solid var(--hoje-linha);border-radius:8px;padding:10px 14px;
-    display:flex;flex-direction:column;gap:2px;font-size:.9rem;
-  }
-  .passo:hover{background:rgba(255,255,255,.08)}
-  .passo .num{font-size:1.35rem;font-weight:600}
-  .passo.feito{background:rgba(127,224,192,.16);border-color:rgba(127,224,192,.55)}
-  .passo.proximo{border:2px solid #ffc845;padding:9px 13px}
+  .passos{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+  .passos > div{min-width:0}
+  .passos label,.declaracao-box label{color:inherit;font-size:.95rem}
+  .contas{display:flex;flex-wrap:wrap;gap:14px 44px;margin:22px 0;padding:16px 0;border-block:1px solid var(--hoje-linha)}
+  .contas .rotulo{color:inherit}
+  .contas .num{font-size:1.6rem;font-weight:600;line-height:1.1}
+  .contas small{font-size:.88rem;font-weight:400}
+  .dia-opcoes{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center}
+  .dia-opcoes .acoes{margin:0 0 0 auto}
+  .declaracao-box{margin-top:18px}
+  .declaracao-box summary{cursor:pointer;font-size:.95rem;width:fit-content}
+  .declaracao-box .grid{grid-template-columns:repeat(2,minmax(0,220px));margin-top:12px}
+  .declaracao-box .nota{color:inherit;font-size:.88rem}
+  .declaracao-box.oculto-box{opacity:.5;pointer-events:none}
+  .btn-tema.btn-icone{width:42px;height:42px;padding:0;justify-content:center;font-size:1.1rem}
+  .btn-icone svg{width:22px;height:22px;flex:none}
+  .so-leitor{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 
   /* ---- Resumo do banco ---- */
   .resumo{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:20px 44px;align-items:center;padding:24px 32px}
@@ -126,14 +136,6 @@
   .gaveta-topo{position:sticky;top:0;z-index:1;background:var(--card);display:flex;justify-content:space-between;align-items:center;gap:12px;padding:20px 0 14px}
   .gaveta .painel{border:0;border-top:1px solid var(--borda);border-radius:0;padding:22px 0}
   .gaveta .painel h2{margin-bottom:14px}
-  .gaveta #form .grid{grid-template-columns:1fr 1fr}
-  .gaveta #form .campo-data{grid-column:1/-1}
-
-  .aviso-rapido{
-    position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:900;
-    display:flex;align-items:center;gap:20px;background:#12303a;color:#fff;border:1px solid #4fb3bf;
-    border-radius:8px;padding:12px 20px;max-width:calc(100vw - 32px);
-  }
   @media (max-width:900px){
     .hoje-topo,.registros,.resumo{grid-template-columns:minmax(0,1fr)}
     .saida-hoje{border-left:0;border-top:1px solid var(--hoje-linha);padding:20px 24px}
@@ -143,8 +145,11 @@
     body{padding:0 12px 40px}
     .hoje-acao{padding:22px 20px}
     .regua-area{padding:18px 20px 22px}
-    .btn-bater{width:100%;justify-content:space-between;padding:18px 20px;font-size:1.08rem;text-align:left}
-    .passos{grid-template-columns:1fr 1fr}
+    .dia-opcoes .acoes{margin:6px 0 0;width:100%}
+    .cartao-hoje .btn.primario{width:100%}
+    .regua-legenda{display:block;margin:6px 0 0}
+    .passos{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .cartao-hoje input[type=time]{font-size:1.1rem;padding:10px 8px;min-width:0}
     .resumo{padding:20px}
     .painel{padding:16px}
     .regua .hora.meio{display:none}
@@ -240,72 +245,6 @@
   input.correto{border-color:var(--pos);box-shadow:0 0 0 3px rgba(34,197,94,.15)}
   input.antecipado{border-color:var(--roxo);box-shadow:0 0 0 3px rgba(139,92,246,.18)}
   input.declaracao{border-color:var(--azul);background:rgba(79,179,191,.04)}
-
-  .declaracao-box{
-    margin-top:14px;
-    padding:12px 14px;
-    border:1px dashed var(--borda-input);
-    border-radius:10px;
-    background:var(--card2);
-    transition:opacity .2s;
-  }
-  .declaracao-box.oculto-box{opacity:.45;pointer-events:none}
-  .declaracao-box .grid{margin-bottom:0}
-  .declaracao-box .nota{margin:8px 0 0;font-size:.72rem}
-
-  .checks-row{
-    display:flex;
-    gap:20px;
-    flex-wrap:wrap;
-    margin-top:16px;
-  }
-  .checks-row .check{margin-top:0}
-
-  .previsao-saida{
-    display:flex;flex-wrap:wrap;gap:18px;align-items:center;justify-content:space-between;
-    background:linear-gradient(135deg,rgba(79,179,191,.10),rgba(79,179,191,.03));
-    border:1px solid rgba(79,179,191,.3);
-    border-left:4px solid var(--azul);
-    border-radius:12px;
-    padding:14px 18px;
-    margin-top:16px;
-    transition:.25s;
-  }
-  .previsao-saida.inativo{
-    background:var(--card2);border-color:var(--borda);border-left-color:var(--borda);
-    opacity:.75;
-  }
-  .previsao-saida.sabado{
-    background:linear-gradient(135deg,rgba(139,92,246,.14),rgba(139,92,246,.03));
-    border-color:rgba(139,92,246,.4);
-    border-left-color:var(--roxo);
-  }
-  .previsao-saida.atestado{
-    background:linear-gradient(135deg,rgba(34,197,94,.12),rgba(34,197,94,.02));
-    border-color:rgba(34,197,94,.4);
-    border-left-color:var(--pos);
-  }
-  .previsao-saida.semAlmoco{
-    background:linear-gradient(135deg,rgba(245,158,11,.12),rgba(245,158,11,.02));
-    border-color:rgba(245,158,11,.4);
-    border-left-color:var(--laranja);
-  }
-  .previsao-valor{
-    font-size:1.7rem;font-weight:800;color:var(--azul);
-    font-variant-numeric:tabular-nums;letter-spacing:.5px;line-height:1;
-  }
-  .previsao-saida.inativo .previsao-valor{color:var(--mut)}
-  .previsao-saida.sabado .previsao-valor{color:var(--roxo);font-size:1.4rem}
-  .previsao-saida.atestado .previsao-valor{color:var(--pos);font-size:1.4rem}
-  .previsao-saida.semAlmoco .previsao-valor{color:var(--laranja);font-size:1.4rem}
-  .previsao-det{
-    font-size:.78rem;color:var(--mut);text-align:right;line-height:1.5;
-    font-variant-numeric:tabular-nums;
-  }
-  .previsao-det strong{color:var(--txt);font-weight:600}
-  .previsao-saida.sabado .previsao-det strong{color:var(--roxo)}
-  .previsao-saida.atestado .previsao-det strong{color:var(--pos)}
-  .previsao-saida.semAlmoco .previsao-det strong{color:var(--laranja)}
 
   .check{display:flex;align-items:center;gap:9px;font-size:.85rem;color:var(--mut);cursor:pointer;margin-top:16px}
   .check input{width:16px;height:16px;accent-color:var(--azul);cursor:pointer}
@@ -436,10 +375,12 @@
     <h1>Banco de Horas</h1>
     <div class="topo-acoes">
       <span class="status-salvo" id="statusSalvo">✓ Tudo salvo</span>
-      <button class="btn-tema" id="btnTema" type="button">
-        <span id="iconeTema">🌙</span><span id="txtTema">Modo claro</span>
+      <button class="btn-tema btn-icone" id="btnTema" type="button">
+        <span id="iconeTema">🌙</span><span id="txtTema" class="so-leitor">Modo claro</span>
       </button>
-      <button class="btn-tema" id="btnAjustes" type="button">⚙️ Ajustes</button>
+      <button class="btn-tema btn-icone" id="btnAjustes" type="button" aria-label="Ajustes" title="Ajustes">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-2.8 1.17V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-2.9-1.1l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 3.1 14H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.1-2.9l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 10 3.1V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 2.8 1.17l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 20.9 10H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+      </button>
     </div>
   </header>
 
@@ -463,15 +404,14 @@
   </div>
 
   <main>
-  <section class="cartao-hoje" aria-labelledby="hojeFrase">
+  <form id="form" class="cartao-hoje" autocomplete="off" aria-labelledby="tituloForm">
     <div class="hoje-topo">
       <div class="hoje-acao">
-        <div class="hoje-data"><span id="hojeData"></span><span class="num" id="agoraRef"></span></div>
-        <h2 class="hoje-frase" id="hojeFrase"></h2>
-        <button type="button" class="btn-bater" id="btnBater"><span id="btnBaterTexto"></span><span class="num" id="btnBaterHora"></span></button>
-        <div class="hoje-links">
-          <button type="button" class="link oculto" id="btnSemAlmoco">Encerrar o dia sem almoço</button>
-          <button type="button" class="link" id="btnCorrigirHoje">Corrigir horários, folga ou atestado</button>
+        <h2 class="hoje-frase" id="tituloForm"></h2>
+        <div id="situacaoDia"></div>
+        <div class="dia-escolha">
+          <label for="data">Dia</label><input type="date" id="data" required>
+          <button type="button" class="link" id="btnNovo">Ir para hoje</button>
         </div>
       </div>
       <div class="saida-hoje neutro" id="saidaHoje">
@@ -482,18 +422,41 @@
     </div>
     <div class="regua-area">
       <div class="regua-resumo">
-        <span><span id="reguaTexto"></span><span class="regua-legenda" id="reguaLegenda"><i></i>até 2 horas de banco</span></span>
+        <span>Agora são <span class="num" id="agoraRef"></span><span class="regua-legenda" id="reguaLegenda"><i></i>até 2 horas de banco</span></span>
         <span>Turno <span id="hojeTurno"></span> <button type="button" class="link" id="btnTrocarTurno" style="padding:0">Trocar</button></span>
       </div>
       <div class="regua num" id="regua" aria-hidden="true"></div>
-      <ol class="passos" id="passos">
-        <li><button type="button" class="passo" data-campo="entrada"><span>Entrada</span><span class="num"></span></button></li>
-        <li><button type="button" class="passo" data-campo="saidaAlmoco"><span>Saída para almoço</span><span class="num"></span></button></li>
-        <li><button type="button" class="passo" data-campo="voltaAlmoco"><span>Volta do almoço</span><span class="num"></span></button></li>
-        <li><button type="button" class="passo" data-campo="saida"><span>Saída</span><span class="num"></span></button></li>
-      </ol>
+      <div class="passos">
+        <div><label for="entrada">Entrada</label><input type="time" id="entrada"></div>
+        <div><label for="saidaAlmoco">Saída para almoço</label><input type="time" id="saidaAlmoco"></div>
+        <div><label for="voltaAlmoco">Volta do almoço</label><input type="time" id="voltaAlmoco"></div>
+        <div><label for="saida">Saída</label><input type="time" id="saida"></div>
+      </div>
+
+      <div class="contas" aria-live="polite">
+        <div id="contaPrevisao"><span class="rotulo" id="previsaoRotulo">Saída prevista</span><div class="num" id="previsaoValor">—:—</div><small id="previsaoDet"></small></div>
+        <div><span class="rotulo">Horas trabalhadas</span><div class="num" id="contaTrabalhado">00:00</div><small id="contaTrabalhadoDet"></small></div>
+        <div><span class="rotulo">Banco deste dia</span><div class="num" id="contaBanco">—</div><small id="contaBancoDet"></small></div>
+      </div>
+
+      <div class="dia-opcoes">
+        <label class="check"><input type="checkbox" id="folga"> Folga ou feriado</label>
+        <label class="check"><input type="checkbox" id="atestado"> Atestado médico</label>
+        <div class="acoes">
+          <button type="button" class="btn oculto" id="btnExcluir">Excluir este dia</button>
+          <button type="submit" class="btn primario" id="btnSalvar">Salvar dia</button>
+        </div>
+      </div>
+      <details class="declaracao-box" id="declaracaoBox">
+        <summary>Adicionar declaração de horas</summary>
+        <div class="grid">
+          <div><label for="declaracaoInicio">Das</label><input type="time" id="declaracaoInicio"></div>
+          <div><label for="declaracaoFim">Até</label><input type="time" id="declaracaoFim"></div>
+        </div>
+        <p class="nota">Para horas fora do escritório (cliente, reunião) que não foram batidas no relógio.</p>
+      </details>
     </div>
-  </section>
+  </form>
 
   <section class="resumo saldo-card" id="saldoCard" aria-label="Resumo do banco de horas">
     <div>
@@ -514,7 +477,7 @@
 
   <div class="registros">
     <section class="painel">
-      <div class="painel-topo"><h2>Calendário</h2><button type="button" class="btn" id="btnOutroDia">Lançar outro dia</button></div>
+      <div class="painel-topo"><h2>Calendário</h2></div>
         <div class="cal-header">
           <button type="button" class="cal-nav" id="calPrev" title="Mês anterior">‹</button>
           <div class="cal-titulo" id="calTitulo">—</div>
@@ -558,51 +521,6 @@
 </div>
 
 <div class="gaveta-fundo oculto" id="gavetaFundo"></div>
-<aside class="gaveta oculto" id="gavetaDia" role="dialog" aria-modal="true" aria-labelledby="tituloForm">
-  <div class="gaveta-topo"><h2 id="tituloForm">Novo lançamento</h2><button type="button" class="btn" data-fechar>Fechar</button></div>
-        <form id="form" autocomplete="off">
-          <div class="grid">
-            <div class="campo-data"><label for="data">Data</label><input type="date" id="data" required></div>
-            <div><label for="entrada">Entrada</label><input type="time" id="entrada"></div>
-            <div><label for="saidaAlmoco">Saída almoço</label><input type="time" id="saidaAlmoco"></div>
-            <div><label for="voltaAlmoco">Volta almoço</label><input type="time" id="voltaAlmoco"></div>
-            <div><label for="saida">Saída</label><input type="time" id="saida"></div>
-          </div>
-
-          <div class="declaracao-box" id="declaracaoBox">
-            <div class="grid">
-              <div><label for="declaracaoInicio">Declaração de horas — de</label><input type="time" id="declaracaoInicio" class="declaracao"></div>
-              <div><label for="declaracaoFim">Declaração de horas — até</label><input type="time" id="declaracaoFim" class="declaracao"></div>
-            </div>
-            <p class="nota">Use quando estiver fora do escritório (cliente, reunião, etc.) e as horas não puderem ser batidas no relógio.</p>
-          </div>
-
-          <div class="previsao-saida inativo" id="previsaoBox">
-            <div>
-              <span class="rotulo" id="previsaoRotulo">Saída prevista</span>
-              <div class="previsao-valor" id="previsaoValor">—:—</div>
-            </div>
-            <div class="previsao-det" id="previsaoDet">Informe a entrada para calcular</div>
-          </div>
-
-          <div class="checks-row">
-            <label class="check">
-              <input type="checkbox" id="folga">
-              Folga / feriado
-            </label>
-            <label class="check">
-              <input type="checkbox" id="atestado">
-              Atestado médico (dia justificado)
-            </label>
-          </div>
-
-          <div class="acoes">
-            <button type="submit" class="btn primario" id="btnSalvar">Salvar lançamento</button>
-            <button type="button" class="btn" id="btnNovo">Ir para hoje</button>
-            <button type="button" class="btn perigo oculto" id="btnExcluir">Excluir este dia</button>
-          </div>
-        </form>
-</aside>
 <aside class="gaveta oculto" id="gavetaAjustes" role="dialog" aria-modal="true" aria-labelledby="tituloAjustes">
   <div class="gaveta-topo"><h2 id="tituloAjustes">Ajustes</h2><button type="button" class="btn" data-fechar>Fechar</button></div>
       <section class="painel">
@@ -649,10 +567,6 @@
         </p>
       </section>
 </aside>
-
-<div class="aviso-rapido oculto" id="avisoRapido" role="status">
-  <span id="avisoRapidoTexto"></span><button type="button" class="link" id="btnDesfazer">Desfazer</button>
-</div>
 
 <div id="alertaGif" class="modal oculto" role="dialog" aria-modal="true">
   <div class="modal-conteudo">
@@ -1338,7 +1252,6 @@
   /* ---------------- Painéis laterais ---------------- */
   let gavetaAberta = null, focoGaveta = null;
   function abrirGaveta(id, campoId){
-    if(gavetaAberta && !fecharGaveta()) return;
     focoGaveta = document.activeElement;
     gavetaAberta = id;
     $('gavetaFundo').classList.remove('oculto');
@@ -1347,34 +1260,18 @@
     const campo = campoId && $(campoId);
     (campo && !campo.disabled ? campo : $(id).querySelector('[data-fechar]')).focus();
   }
-  // Devolve false se a pessoa preferiu continuar editando
   function fecharGaveta(){
-    if(!gavetaAberta) return true;
-    if(formSujo && !confirm('Há alterações não salvas. Descartar?')) return false;
+    if(!gavetaAberta) return;
     $(gavetaAberta).classList.add('oculto');
     $('gavetaFundo').classList.add('oculto');
     $('pagina').inert = false;
     gavetaAberta = null;
     if(focoGaveta && focoGaveta.isConnected) focoGaveta.focus();
-    // Fora do painel, o formulário volta a representar o dia de hoje
-    $('data').value = hojeISO();
-    carregarDiaNoForm(); renderCalendario();
-    return true;
   }
   $('gavetaFundo').addEventListener('click', fecharGaveta);
   document.querySelectorAll('[data-fechar]').forEach(b => b.addEventListener('click', fecharGaveta));
-  function editarDia(iso, campoId){
-    selecionarDia(iso);
-    abrirGaveta('gavetaDia', campoId || 'entrada');
-  }
   $('btnAjustes').addEventListener('click', () => abrirGaveta('gavetaAjustes'));
   $('btnTrocarTurno').addEventListener('click', () => abrirGaveta('gavetaAjustes', 'entradaPrev'));
-  $('btnCorrigirHoje').addEventListener('click', () => editarDia(hojeISO()));
-  $('btnOutroDia').addEventListener('click', () => editarDia(hojeISO(), 'data'));
-  $('passos').addEventListener('click', e => {
-    const b = e.target.closest('.passo');
-    if(b) editarDia(hojeISO(), b.dataset.campo);
-  });
 
   // Espera a pessoa terminar de digitar; só o último valor gera alerta
   function agendarAlerta(fn){
@@ -1448,10 +1345,10 @@
   const semHtml = html => html.replace(/<br\s*\/?>/g, '\n').replace(/<[^>]+>/g, '');
 
   // aoResultado recebe true se o navegador confirmou a exibição; false se falhou ou não respondeu
-  function notificarSistema(titulo, html, tag, aoResultado){
+  function notificarSistema(titulo, html, tag, aoResultado, silenciosa){
     if(!temNotificacao || Notification.permission !== 'granted') return false;
     try{
-      const n = new Notification(titulo, { body: semHtml(html), tag: tag, renotify: true, requireInteraction: true });
+      const n = new Notification(titulo, { body: semHtml(html), tag: tag, renotify: true, requireInteraction: true, silent: !!silenciosa });
       n.onclick = () => { window.focus(); n.close(); };
       let respondeu = false;
       const responder = ok => { if(!respondeu){ respondeu = true; if(aoResultado) aoResultado(ok); } };
@@ -1623,7 +1520,7 @@
       rotulo = 'Saída registrada hoje'; valor = r.saida; det = 'Jornada encerrada';
     } else if(!r.entrada){
       valor = minParaHhmm(saidaPrevistaMin(Object.assign({}, r, { entrada: config.entradaPrev })) % 1440);
-      det = 'Previsão para entrada às ' + config.entradaPrev + '. Registre a entrada para confirmar.';
+      det = 'Previsão para entrada às ' + config.entradaPrev + '. Informe a entrada para confirmar.';
     } else {
       const alvo = saidaPrevistaMin(r), agora = new Date();
       const falta = alvo - (agora.getHours() * 60 + agora.getMinutes());
@@ -1635,73 +1532,51 @@
     $('saidaHojeRotulo').textContent = rotulo;
     $('saidaHojeValor').textContent = valor;
     $('saidaHojeDet').textContent = det;
-    renderHoje(r);
   }
 
-  /* ---------------- Hoje: próxima batida e régua do dia ---------------- */
-  const PASSOS = {
-    entrada:     { botao: 'Registrar entrada',             feito: 'Entrada registrada' },
-    saidaAlmoco: { botao: 'Registrar saída para o almoço', feito: 'Saída para o almoço registrada' },
-    voltaAlmoco: { botao: 'Registrar volta do almoço',     feito: 'Volta do almoço registrada' },
-    saida:       { botao: 'Registrar saída',               feito: 'Saída registrada' }
-  };
+  /* ---------------- Dia aberto: régua e contas ---------------- */
   const DIAS_SEMANA = ['Domingo','Segunda-feira','Terça-feira','Quarta-feira','Quinta-feira','Sexta-feira','Sábado'];
 
-  // Primeira batida em branco depois da última preenchida; null se o dia acabou ou não tem batidas
-  function proximoPasso(r){
-    if(r.folga || r.atestado) return null;
-    let ultimo = -1;
-    ORDEM.forEach((c, i) => { if(r[c]) ultimo = i; });
-    return ORDEM[ultimo + 1] || null;
-  }
-
-  function renderHoje(r){
-    const d = new Date(), agora = d.getHours() * 60 + d.getMinutes();
-    const prox = proximoPasso(r), jornada = esperadoEfetivo(r);
-    const semPrevisao = r.folga || r.atestado || isFimDeSemana(r.data);
-    const base = Object.assign({}, r, { entrada: r.entrada || config.entradaPrev });
-    const alvo = saidaPrevistaMin(base);
-    $('hojeData').textContent = DIAS_SEMANA[d.getDay()] + ', ' + d.getDate() + ' de ' + MESES[d.getMonth()].toLowerCase();
-
-    $('hojeFrase').textContent =
-      r.atestado ? 'Hoje está justificado por atestado' :
-      r.folga ? 'Hoje é folga' :
-      !prox ? 'Dia encerrado. Bom descanso!' :
-      prox === 'entrada' ? 'Chegou? Registre sua entrada' :
-      prox === 'saidaAlmoco' ? 'Você está trabalhando desde ' + r.entrada :
-      prox === 'voltaAlmoco' ? 'Você está no almoço desde ' + r.saidaAlmoco :
-      !semPrevisao && agora >= alvo ? 'Sua jornada terminou' :
-      'Você voltou do almoço às ' + r.voltaAlmoco;
-    $('btnBater').classList.toggle('oculto', !prox);
-    if(prox) $('btnBaterTexto').textContent = PASSOS[prox].botao;
-    $('btnSemAlmoco').classList.toggle('oculto', prox !== 'saidaAlmoco' || !r.entrada);
-
-    document.querySelectorAll('#passos .passo').forEach(b => {
-      const c = b.dataset.campo, v = r[c];
-      b.classList.toggle('feito', !!v);
-      b.classList.toggle('proximo', c === prox);
-      b.lastElementChild.textContent = v || '--:--';
-    });
-
-    // Períodos fechados e o que está em andamento
-    const { t, invalida } = linhaDoTempo(r), feitos = [];
-    if(!invalida){
-      if(r.entrada){
-        const fim = t.saidaAlmoco !== undefined ? t.saidaAlmoco : t.saida !== undefined ? t.saida : agora;
-        if(fim > t.entrada) feitos.push([t.entrada, fim]);
-      }
-      if(r.voltaAlmoco){
-        const fim = t.saida !== undefined ? t.saida : agora;
-        if(fim > t.voltaAlmoco) feitos.push([t.voltaAlmoco, fim]);
-      }
-    }
-    const emAndamento = feitos.reduce((soma, [a, b]) => soma + b - a, 0);
-    const total = diaCompleto(r) ? trabalhadoMin(r) : emAndamento + duracaoDeclaracao(r);
-    $('reguaTexto').textContent = r.folga || r.atestado ? 'Sem jornada exigida hoje' :
-      'Trabalhado hoje: ' + minParaHhmm(total) + (jornada ? ' de ' + minParaHhmm(jornada) : ' (conta como banco)');
+  function renderDia(){
+    const r = lerForm();
+    if(!r.data) return;
+    const hoje = r.data === hojeISO(), d = new Date();
+    const agora = hoje ? d.getHours() * 60 + d.getMinutes() : null;
+    const [ano, mes, dia] = r.data.split('-').map(Number);
+    const semana = DIAS_SEMANA[new Date(ano, mes - 1, dia).getDay()];
+    $('tituloForm').textContent = (hoje ? 'Hoje, ' + semana.toLowerCase() : semana) + ', ' + dia + ' de ' + MESES[mes - 1].toLowerCase() +
+      (ano !== d.getFullYear() ? ' de ' + ano : '');
+    $('btnNovo').classList.toggle('oculto', hoje);
     $('hojeTurno').textContent = config.entradaPrev + ' às ' +
       minParaHhmm((hhmmParaMin(config.entradaPrev) + jornadaDe(r.data) + ALMOCO_PADRAO) % 1440);
 
+    // Períodos fechados; no dia de hoje, o período em aberto vai até agora
+    const { t, invalida } = linhaDoTempo(r), feitos = [];
+    if(!invalida){
+      const somar = (a, ...fins) => {
+        const b = fins.find(f => f !== undefined);
+        const ate = b !== undefined ? b : agora;
+        if(a !== undefined && ate !== null && ate > a) feitos.push([a, ate]);
+      };
+      somar(t.entrada, t.saidaAlmoco, t.saida);
+      somar(t.voltaAlmoco, t.saida);
+    }
+    const jornada = esperadoEfetivo(r), completo = diaCompleto(r) && (r.folga || r.atestado || diaTemAlgo(r));
+    const semJornada = r.folga || r.atestado;
+    const total = completo ? trabalhadoMin(r) : feitos.reduce((soma, [a, b]) => soma + b - a, 0) + duracaoDeclaracao(r);
+    $('contaTrabalhado').textContent = minParaHhmm(total);
+    $('contaTrabalhadoDet').textContent = jornada ? 'de ' + minParaHhmm(jornada) + ' de jornada' : semJornada ? 'Sem jornada exigida' : 'Conta tudo como banco';
+    const banco = total - jornada;
+    $('contaBanco').textContent = completo ? fmtSaldo(banco) : '—';
+    $('contaBancoDet').textContent =
+      invalida ? 'Horários fora de ordem. Confira.' :
+      !completo ? 'Aparece quando a saída for informada' :
+      banco > LIMITE_BANCO_DIA ? 'Acima do máximo de ' + fmtLimiteBanco() :
+      banco > 0 ? 'Entra no seu saldo' : banco < 0 ? 'Será descontado do saldo' : 'Dia sem diferença';
+
+    const semPrevisao = semJornada || isFimDeSemana(r.data);
+    const base = Object.assign({}, r, { entrada: r.entrada || config.entradaPrev });
+    const alvo = saidaPrevistaMin(base);
     const pontos = feitos.reduce((l, p) => l.concat(p), [hhmmParaMin(base.entrada), alvo + (semPrevisao ? 0 : LIMITE_BANCO_DIA)]);
     const ini = Math.floor((Math.min(...pontos) - 30) / 60) * 60;
     const fim = Math.max(Math.ceil((Math.max(...pontos) + 20) / 60) * 60, ini + 600);
@@ -1712,54 +1587,10 @@
     feitos.forEach(p => { html += faixa('feito', p[0], p[1]); });
     for(let h = ini + 60, i = 0; h < fim; h += 60, i++)
       html += '<div class="hora' + (i % 3 ? ' meio' : '') + '" style="left:' + x(h) + '">' + (h / 60 % 24) + 'h</div>';
-    if(agora >= ini && agora <= fim) html += '<div class="agora-marca" style="left:' + x(agora) + '"><span>agora</span></div>';
+    if(agora !== null && agora >= ini && agora <= fim) html += '<div class="agora-marca" style="left:' + x(agora) + '"><span>agora</span></div>';
     $('regua').innerHTML = html;
     $('reguaLegenda').classList.toggle('oculto', semPrevisao);
   }
-
-  // Bate o ponto com a hora atual, pelo mesmo caminho do formulário (alertas, validação e gravação)
-  let batidaRapida = false, timerAvisoRapido = null, antesDaBatida = null;
-  function baterAgora(campo){
-    const hoje = hojeISO(), d = new Date();
-    sincronizar();
-    selecionarDia(hoje);
-    const salvo = registros.find(r => r.data === hoje);
-    antesDaBatida = { data: hoje, registro: salvo ? Object.assign({}, salvo) : null };
-    // Evita que um clique duplo registre também a batida seguinte
-    $('btnBater').disabled = true;
-    setTimeout(() => { $('btnBater').disabled = false; }, 2000);
-
-    const hora = pad(d.getHours()) + ':' + pad(d.getMinutes());
-    batidaRapida = true;
-    try{
-      $(campo).value = hora;
-      $(campo).dispatchEvent(new Event('input', { bubbles: true }));
-      $(campo).dispatchEvent(new Event('change', { bubbles: true }));
-      $('form').requestSubmit();
-    } finally { batidaRapida = false; }
-    const agora = registros.find(r => r.data === hoje);
-    if(!agora || agora[campo] !== hora || gravacaoPendente){ carregarDiaNoForm(); return; }
-
-    $('avisoRapidoTexto').textContent = PASSOS[campo].feito + ' às ' + hora;
-    $('avisoRapido').classList.remove('oculto');
-    clearTimeout(timerAvisoRapido);
-    timerAvisoRapido = setTimeout(() => $('avisoRapido').classList.add('oculto'), 15000);
-  }
-  $('btnBater').addEventListener('click', () => {
-    const campo = proximoPasso(registroDeHoje() || { data: hojeISO() });
-    if(campo) baterAgora(campo);
-  });
-  $('btnSemAlmoco').addEventListener('click', () => baterAgora('saida'));
-  $('btnDesfazer').addEventListener('click', () => {
-    $('avisoRapido').classList.add('oculto');
-    if(!antesDaBatida) return;
-    sincronizar();
-    registros = registros.filter(r => r.data !== antesDaBatida.data);
-    if(antesDaBatida.registro) registros.push(antesDaBatida.registro);
-    antesDaBatida = null;
-    try{ persistirComStatus(); }catch(err){ alert('Não foi possível desfazer: ' + err.message); }
-    carregarDiaNoForm(); render();
-  });
 
   function verificarAvisoFechamento(){
     const dias = diasAteFechamento();
@@ -1784,6 +1615,7 @@
     const i = $('iconeTema'), t = $('txtTema');
     if(i) i.textContent = claro ? '☀️' : '🌙';
     if(t) t.textContent = claro ? 'Modo escuro' : 'Modo claro';
+    $('btnTema').title = claro ? 'Modo escuro' : 'Modo claro';
   }
   $('btnTema').addEventListener('click', () => {
     const atual = document.documentElement.getAttribute('data-tema');
@@ -1795,7 +1627,6 @@
     const d = new Date();
     const el = $('agoraRef');
     if(el) el.textContent = pad(d.getHours()) + ':' + pad(d.getMinutes()) + ':' + pad(d.getSeconds());
-    $('btnBaterHora').textContent = pad(d.getHours()) + ':' + pad(d.getMinutes());
   }
   setInterval(atualizarRelogio, 1000);
   atualizarRelogio();
@@ -1828,72 +1659,28 @@
 
   function atualizarPrevisao(){
     atualizarSaidaHoje();
-    const box = $('previsaoBox'), valEl = $('previsaoValor'), detEl = $('previsaoDet');
-    const rotEl = $('previsaoRotulo');
-    if(!box || !valEl || !detEl || !rotEl) return;
-
-    const iso = $('data').value;
-    const fds = nomeFimDeSemana(iso);
-    const ehAtestado = $('atestado').checked;
-
-    box.classList.remove('sabado','atestado','semAlmoco');
-
-    if($('folga').checked){
-      box.classList.add('inativo');
-      rotEl.textContent = 'Saída prevista';
-      valEl.textContent = '—:—';
-      detEl.textContent = 'Dia marcado como folga';
-      return;
+    renderDia();
+    const r = lerForm(), fds = nomeFimDeSemana(r.data);
+    let rotulo = 'Saída prevista', valor = '—:—', det;
+    if(r.folga){ det = 'Dia de folga'; }
+    else if(r.atestado){ valor = 'Justificado'; det = 'Dia com atestado'; }
+    else if(fds){ valor = 'Livre'; det = fds === 'domingo' ? 'Domingo sem jornada' : 'Sábado sem jornada'; }
+    else {
+      const p = calcularSaidaPrevista();
+      if(!p) det = 'Informe a entrada';
+      else if(somenteEntradaSaida(r)){
+        rotulo = 'Sem almoço'; valor = 'Máx ' + minParaHhmm(p.jornada);
+        det = 'Não gera horas positivas';
+      } else {
+        valor = p.hhmm;
+        det = 'Jornada ' + minParaHhmm(p.jornada) + ' + almoço ' + minParaHhmm(p.duracaoAlmoco);
+      }
     }
-
-    if(ehAtestado){
-      box.classList.remove('inativo');
-      box.classList.add('atestado');
-      rotEl.textContent = 'Atestado';
-      valEl.textContent = 'Justificado';
-      detEl.innerHTML = 'Nenhuma jornada exigida neste dia';
-      return;
-    }
-
-    if(fds){
-      box.classList.remove('inativo');
-      box.classList.add('sabado');
-      rotEl.textContent = fds === 'domingo' ? 'Domingo' : 'Sábado';
-      valEl.textContent = 'Livre';
-      detEl.innerHTML = 'Toda hora trabalhada será <strong>banco de horas</strong>';
-      return;
-    }
-
-    // Verifica se está sem batida de almoço (só entrada + saída)
-    const entrada = $('entrada').value;
-    const saida = $('saida').value;
-    const sa = $('saidaAlmoco').value;
-    const va = $('voltaAlmoco').value;
-    const semAlmoco = entrada && saida && !sa && !va;
-
-    rotEl.textContent = 'Saída prevista';
-    const p = calcularSaidaPrevista();
-    if(!p){
-      box.classList.add('inativo');
-      valEl.textContent = '—:—';
-      detEl.textContent = 'Informe a entrada para calcular';
-      return;
-    }
-
-    box.classList.remove('inativo');
-
-    if(semAlmoco){
-      box.classList.add('semAlmoco');
-      valEl.textContent = 'Máx ' + minParaHhmm(p.jornada);
-      detEl.innerHTML = 'Sem batida de almoço: máx <strong>' + minParaHhmm(p.jornada) + '</strong> ' +
-        '(não gera horas positivas)';
-      return;
-    }
-
-    valEl.textContent = p.hhmm;
-    detEl.innerHTML = 'Entrada <strong>' + $('entrada').value + '</strong>' +
-      ' + Jornada <strong>' + minParaHhmm(p.jornada) + '</strong>' +
-      ' + Almoço <strong>' + minParaHhmm(p.duracaoAlmoco) + '</strong>';
+    // No dia de hoje a previsão já está em destaque no topo
+    $('contaPrevisao').classList.toggle('oculto', r.data === hojeISO() && !somenteEntradaSaida(r));
+    $('previsaoRotulo').textContent = rotulo;
+    $('previsaoValor').textContent = valor;
+    $('previsaoDet').textContent = det;
   }
 
   /* ---------------- Calendário ---------------- */
@@ -1937,7 +1724,21 @@
     calAno = Number(iso.slice(0, 4)); calMes = Number(iso.slice(5, 7)) - 1;
     carregarDiaNoForm(); renderCalendario();
   }
-  $('calHoje').addEventListener('click', () => selecionarDia(hojeISO()));
+  // Troca de dia a pedido da pessoa: não descarta digitação sem perguntar
+  let diaNoForm = null;
+  function trocarDia(iso){
+    if(formSujo && iso !== diaNoForm && !confirm('Há alterações não salvas em ' + fmtData(diaNoForm) + '. Descartar?')){
+      $('data').value = diaNoForm;
+      return false;
+    }
+    if(formSujo && iso === diaNoForm){ $('data').value = iso; return true; }
+    selecionarDia(iso);
+    return true;
+  }
+  function editarDia(iso){
+    if(trocarDia(iso)) $('form').scrollIntoView({ block: 'start', behavior: 'smooth' });
+  }
+  $('calHoje').addEventListener('click', () => trocarDia(hojeISO()));
   $('calGrid').addEventListener('click', e => {
     const btn = e.target.closest('button.cal-dia');
     if(!btn || !btn.dataset.data) return;
@@ -1971,6 +1772,7 @@
     const iso = $('data').value;
     if(!iso) return;
     batidasGuardadas = null;
+    diaNoForm = iso;
     formSujo = false;
     atualizarStatusForm();
     const r = registros.find(x => x.data === iso);
@@ -1986,7 +1788,7 @@
       $('declaracaoFim').value    = r.declaracaoFim || '';
       $('folga').checked     = !!r.folga;
       $('atestado').checked  = !!r.atestado;
-      $('tituloForm').textContent = 'Editando ' + fmtData(iso) + (isFimDeSemana(iso) ? ' (' + nomeFimDeSemana(iso) + ')' : '');
+      $('situacaoDia').textContent = 'Dia já registrado. Altere o que precisar e salve.';
       $('btnSalvar').textContent = 'Salvar alterações';
       $('btnExcluir').classList.remove('oculto');
     } else {
@@ -1998,10 +1800,11 @@
       });
       $('folga').checked = false;
       $('atestado').checked = false;
-      $('tituloForm').textContent = 'Novo lançamento' + (isFimDeSemana(iso) ? ' (' + nomeFimDeSemana(iso) + ')' : '');
-      $('btnSalvar').textContent = 'Salvar lançamento';
+      $('situacaoDia').textContent = 'Informe seus horários para calcular as horas.';
+      $('btnSalvar').textContent = 'Salvar dia';
       $('btnExcluir').classList.add('oculto');
     }
+    $('declaracaoBox').open = !!(r && temDeclaracao(r));
     atualizarDisableForm();
     limparAlertas();
     estadoSucessoAnterior = false;
@@ -2070,10 +1873,11 @@
   }
 
   $('data').addEventListener('change', () => {
-    if($('data').value) selecionarDia($('data').value);
+    if($('data').value) trocarDia($('data').value);
+    else $('data').value = diaNoForm;
   });
   $('saidaAlmoco').addEventListener('change', function(){
-    if(this.value && !$('voltaAlmoco').value && !batidaRapida){
+    if(this.value && !$('voltaAlmoco').value){
       const [h, m] = this.value.split(':').map(Number);
       const dt = new Date(); dt.setHours(h, m + 60, 0, 0);
       $('voltaAlmoco').value = pad(dt.getHours()) + ':' + pad(dt.getMinutes());
@@ -2111,16 +1915,15 @@
     alertasMostrados[chave] = true;
     if(a.tipo === 'credito'){ abrirModal('alertaBigBrain', 'textoBigBrain', a.html); return; }
 
-    let titulo = '⏰ Horário fora do previsto!', html = a.html, urgente = false;
+    let titulo = '⏰ Horário fora do previsto!', html = a.html;
     if(a.tipo === 'atraso'){
       titulo = campo === 'entrada' ? '⏰ Atraso na entrada!' : '⏰ Atraso na volta do almoço!';
       const p = calcularSaidaPrevista();
       if(p && !$('saida').value) html += '<br>Nova saída prevista: <strong>' + p.hhmm + '</strong>.';
       // Corrigir um dia passado não é atraso acontecendo agora
-      urgente = $('data').value === hojeISO();
-      if(urgente) notificarSistema(titulo, html, 'bh-atraso');
+      if($('data').value === hojeISO()) notificarSistema(titulo, html, 'bh-atraso', null, true);
     }
-    abrirModal('alertaGif', 'textoAlerta', html, 'tituloAlerta', titulo, urgente);
+    abrirModal('alertaGif', 'textoAlerta', html, 'tituloAlerta', titulo);
   }
 
   document.querySelectorAll('#form input[type=time]').forEach(inp => {
@@ -2142,7 +1945,7 @@
     atualizarStatusForm();
   });
 
-  $('btnNovo').addEventListener('click', () => selecionarDia(hojeISO()));
+  $('btnNovo').addEventListener('click', () => trocarDia(hojeISO()));
 
   $('btnExcluir').addEventListener('click', () => {
     if(!editandoId) return;
@@ -2153,7 +1956,6 @@
       registros = registros.filter(x => x.data !== r.data);
       try{ persistirComStatus(); }catch(err){ alert('Exclusão NÃO foi salva: ' + err.message); }
       carregarDiaNoForm(); render();
-      fecharGaveta();
     }
   });
 
@@ -2216,7 +2018,6 @@
       salvarRegistro(novoReg);
       carregarDiaNoForm();
       render();
-      fecharGaveta();
 
       // Cálculo de horas extras / banco
       let extraNoDia = false, trab = 0, extra = 0, sabadoBanco = 0, diaAtestado = false;
@@ -2246,8 +2047,7 @@
       }
 
       const saldoTotal = calcularSaldoTotal();
-      // Na batida rápida o saldo só interessa quando o dia fecha
-      if(saldoTotal !== 0 && (!batidaRapida || diaCompleto(novoReg))){
+      if(saldoTotal !== 0){
         let html = '';
         if(diaAtestado){
           html += 'Dia registrado como <strong class="pos">atestado médico</strong>.<br><br>';
@@ -2335,7 +2135,7 @@
     const ordenados = [...registros].sort((a,b) => b.data.localeCompare(a.data));
     const corpo = $('corpo');
     if(!ordenados.length){
-      corpo.innerHTML = '<tr><td colspan="8" class="vazio">Nenhum lançamento ainda. Registre a entrada de hoje ou clique em um dia do calendário.</td></tr>';
+      corpo.innerHTML = '<tr><td colspan="8" class="vazio">Nenhum lançamento ainda. Informe os horários acima e salve o dia.</td></tr>';
     } else {
       corpo.innerHTML = ordenados.map(r => {
         const completo = diaCompleto(r);
@@ -2494,7 +2294,7 @@
   }
   function tique(){
     safeCall('virada do dia', verificarViradaDoDia);
-    safeCall('saída de hoje', atualizarSaidaHoje);
+    safeCall('previsão', atualizarPrevisao);
     safeCall('hora de sair', verificarHoraDeSair);
   }
   document.addEventListener('visibilitychange', () => {
