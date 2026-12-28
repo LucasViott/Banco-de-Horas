@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<style>
+  body{box-sizing:border-box;margin:0;width:320px;padding:20px;font-family:"Segoe UI",system-ui,sans-serif;font-size:14px;line-height:1.45;color:#12303a;background:#fff}
+  h1{margin:0 0 4px;font-size:14px;font-weight:600}
+  #saida{margin:0;font-size:40px;font-weight:700;line-height:1.2;font-variant-numeric:tabular-nums}
+  #detalhe{margin:0 0 18px;color:#48626b}
+  button{display:block;width:100%;margin-top:8px;padding:10px;border:1px solid #b8c7cb;border-radius:8px;background:#fff;color:inherit;font:inherit;font-weight:600;cursor:pointer}
+  button:hover{background:#eef4f5}
+  #site{border-color:#ffc53d;background:#ffc53d}
+  #site:hover{background:#f5b820}
+  button:focus-visible{outline:3px solid #0d5560;outline-offset:2px}
+</style>
+</head>
+<body>
+<h1>Sua saída hoje</h1>
+<p id="saida">--:--</p>
+<p id="detalhe"></p>
+<button id="site">Abrir o Banco de Horas</button>
+<button id="testar">Testar alerta</button>
+<script src="painel.js"></script>
+</body>
+</html>
