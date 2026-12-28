@@ -1,5 +1,5 @@
 // Alerta de saída do Banco de Horas para Windows.
-// O site envia o horário previsto de saída pelo protocolo "bancodehoras:". No horário, este
+// O site envia o horário previsto de saída pelo protocolo "bancodehoras:". No horário e perto do limite de 2 horas de banco, este
 // programa tira o som do mudo, sobe o volume, toca a sirene e abre o site na frente das janelas.
 // Não precisa de administrador, não acessa a rede e não lê nada do navegador.
 //
@@ -155,6 +155,8 @@ static class Programa
 class Vigia : ApplicationContext
 {
     static readonly TimeSpan Validade = TimeSpan.FromHours(4);
+    static readonly TimeSpan LimiteBanco = TimeSpan.FromHours(2);
+    static readonly TimeSpan AvisoLimite = TimeSpan.FromMinutes(5);
     readonly EventWaitHandle parar;
     readonly NotifyIcon icone;
     readonly System.Windows.Forms.Timer relogio;
@@ -194,9 +196,20 @@ class Vigia : ApplicationContext
             string texto = File.ReadAllText(Programa.Agenda).Trim();
             DateTime alvo, agora = DateTime.Now;
             if (!Programa.LerData(texto, out alvo) || agora < alvo || agora > alvo + Validade) return;
-            if (File.Exists(Programa.Disparado) && File.ReadAllText(Programa.Disparado).Trim() == texto) return;
-            File.WriteAllText(Programa.Disparado, texto);
-            Disparar("Hora de sair!", "Sua jornada terminou às " + alvo.ToString("HH:mm") + ".\nBata o ponto e registre a saída.");
+
+            // Dois avisos por dia: na hora de sair e perto do limite de banco. Vale o último já alcançado.
+            DateTime limite = alvo + LimiteBanco;
+            bool pertoDoLimite = agora >= limite - AvisoLimite;
+            string aviso = texto + (pertoDoLimite ? " limite" : " saida");
+            if (File.Exists(Programa.Disparado) && File.ReadAllText(Programa.Disparado).Trim() == aviso) return;
+            File.WriteAllText(Programa.Disparado, aviso);
+
+            if (!pertoDoLimite)
+                Disparar("Hora de sair!", "Sua jornada terminou às " + alvo.ToString("HH:mm") + ".\nBata o ponto e registre a saída.");
+            else if (agora < limite)
+                Disparar("Limite de banco!", "O máximo é 2 horas de banco por dia.\nSaia até " + limite.ToString("HH:mm") + " e registre a saída.");
+            else
+                Disparar("Limite de banco!", "Você atingiu o máximo de 2 horas de banco às " + limite.ToString("HH:mm") + ".\nBata o ponto e registre a saída.");
         }
         catch (IOException) { } // arquivo em uso: tenta de novo no próximo ciclo
     }

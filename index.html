@@ -580,7 +580,7 @@
 
       <section class="painel oculto" id="painelPrograma">
         <h2>Alerta do Windows</h2>
-        <p class="nota" style="margin:0 0 12px">Na hora de sair, abre o site na frente das outras janelas, tira o som do mudo e aumenta o volume. Funciona até com o navegador fechado.</p>
+        <p class="nota" style="margin:0 0 12px">Na hora de sair e 5 min antes do limite de 2 horas de banco, abre o site na frente das outras janelas, tira o som do mudo e aumenta o volume. Funciona até com o navegador fechado.</p>
         <a class="btn primario" id="linkPrograma" href="alerta-windows/BancoDeHorasAlerta.exe" download style="display:block;text-align:center;text-decoration:none">Baixar e instalar</a>
         <p class="nota">Abra o arquivo baixado uma vez. O site avisa quando estiver instalado.</p>
       </section>
@@ -727,6 +727,7 @@
   const TURNOS           = ['08:00','09:00'];
   const AVISO_SAIDA_MIN  = 10;           // antecedência do primeiro aviso de saída
   const LIMITE_BANCO_DIA = 120;          // máximo de banco de horas por dia
+  const AVISO_LIMITE_MIN = 5;            // antecedência do alarme do limite de banco
   const INICIO_BANCO_MIN = 5;            // minutos após a saída prevista para lembrar do limite
   const LIMITE_AVISO_MIN = LIMITE_BANCO_DIA + 120; // depois disso não avisa mais
   const CAMPOS_HORA = ORDEM.concat(['declaracaoInicio','declaracaoFim']);
@@ -1495,7 +1496,7 @@
         html: 'Sua jornada terminou às <strong>' + hora + '</strong>.' + registrar },
       { nome: 'banco', em: INICIO_BANCO_MIN, urgente: false, titulo: '⏱ Você está fazendo banco de horas',
         html: 'O máximo é ' + maximo + '.<br>Hoje você pode ficar até ' + ate + '.' },
-      { nome: 'quaseLimite', em: LIMITE_BANCO_DIA - AVISO_SAIDA_MIN, urgente: true, titulo: '⚠️ Limite de banco chegando',
+      { nome: 'quaseLimite', em: LIMITE_BANCO_DIA - AVISO_LIMITE_MIN, urgente: true, titulo: '⚠️ Limite de banco chegando',
         html: 'Faltam <strong>' + restante + ' min</strong> para o máximo de ' + maximo + '.<br>Saia até ' + ate + '.' },
       { nome: 'limite', em: LIMITE_BANCO_DIA, urgente: true, titulo: '🛑 Limite de banco atingido',
         html: 'Você chegou ao máximo de ' + maximo + ' às ' + ate + '.' + registrar }
