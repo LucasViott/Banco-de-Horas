@@ -86,8 +86,6 @@
   .cartao-hoje .pop-dia .btn.primario{background:var(--grad-acao) border-box;color:var(--sobre-acao)}
   .cartao-hoje .btn:not(.primario){background:transparent;color:#fff;border-color:rgba(255,255,255,.5)}
   .cartao-hoje .btn:not(.primario):hover{background:rgba(255,255,255,.12)}
-  .cartao-hoje .check input{color-scheme:light}
-  .cartao-hoje .check{color:#fff;margin:0;font-size:.95rem}
   .link{background:none;border:0;padding:6px 0;font:inherit;font-size:.92rem;color:inherit;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
   .link:hover{text-decoration-thickness:2px}
 
@@ -113,18 +111,37 @@
   .regua .hora{top:100%;bottom:auto;transform:translateX(-50%);font-size:.78rem;padding-top:4px;opacity:.85}
   .passos{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
   .passos > div{min-width:0}
-  .passos label,.declaracao-box label{color:inherit;font-size:.95rem}
+  .passos label{color:inherit;font-size:.95rem}
   .contas{display:flex;flex-wrap:wrap;gap:14px 44px;margin:22px 0;padding:16px 0;border-block:1px solid var(--hoje-linha)}
   .contas .rotulo{color:inherit}
   .contas .num{font-size:1.6rem;font-weight:700;line-height:1.1}
   .contas small{font-size:.88rem;font-weight:400}
   .dia-opcoes{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center}
   .dia-opcoes .acoes{margin:0 0 0 auto}
-  .declaracao-box{margin-top:18px}
-  .declaracao-box summary{cursor:pointer;font-size:.95rem;width:fit-content}
-  .declaracao-box .grid{grid-template-columns:repeat(2,minmax(0,220px));margin-top:12px}
-  .declaracao-box .nota{color:inherit;font-size:.88rem}
-  .declaracao-box.oculto-box{opacity:.5;pointer-events:none}
+  .ausencia-dia{display:flex;flex-wrap:wrap;align-items:center;gap:6px 20px;margin-bottom:18px;padding:12px 16px;border-radius:10px;background:rgba(255,255,255,.14)}
+  .ausencia-dia span{flex:1 1 240px}
+
+  /* ---- Registrar ausencia ---- */
+  .gaveta.janela{inset:0;margin:auto;width:min(480px,calc(100vw - 24px));height:fit-content;max-height:calc(100dvh - 24px);border-radius:16px}
+  .tipos{border:0;margin:0 0 18px;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+  .tipos legend{padding:0;margin-bottom:8px;font-size:.95rem}
+  .tipos label{margin:0;cursor:pointer}
+  .tipos input{position:absolute;opacity:0;width:1px;height:1px}
+  .tipos span{display:flex;align-items:center;justify-content:center;height:100%;min-height:52px;padding:8px 6px;border:1px solid var(--borda-input);border-radius:10px;background:var(--card2);color:var(--txt);text-align:center;font-size:.92rem;font-weight:700;line-height:1.25}
+  .tipos label:hover span{background:var(--hover-btn)}
+  .tipos input:checked + span{background:var(--grad-principal) border-box;border-color:transparent;color:#fff}
+  .tipos input:focus-visible + span{outline:3px solid var(--foco);outline-offset:2px}
+  .janela .grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .janela .grid + .grid{margin-top:12px}
+  .janela .btn-dia{width:100%;justify-content:space-between;color:var(--txt);background:var(--input);border:1px solid var(--borda-input);border-radius:10px;font-size:.95rem;font-weight:400;padding:9px 12px}
+  .janela .btn-dia:hover,.janela .btn-dia[aria-expanded=true]{background:var(--card2);border-color:var(--foco)}
+  /* Na janela, o calendario e os roletes abrem abaixo do campo e a janela cresce junto */
+  .janela .grid > :has(.pop-dia:not(.oculto)){grid-column:1 / -1}
+  .janela .pop-dia{position:static;width:100%;margin-top:8px;box-shadow:none}
+  .janela .btn-hora{bottom:auto;top:2px;margin:0}
+  .janela .efeito{margin:16px 0 0;padding:12px 14px;border-radius:10px;background:var(--card2);font-size:.95rem;line-height:1.45}
+  .janela .acoes{justify-content:flex-end}
+  .saldo-partes .link{font-size:.95rem;padding:2px 0;text-align:left}
   .btn-tema.btn-icone{width:42px;height:42px;padding:0;justify-content:center;font-size:1.1rem}
   #iconeTema{display:flex}
   html[data-tema="claro"] .sol,html[data-tema="escuro"] .lua{display:none}
@@ -355,7 +372,6 @@
   input.divergente{border-color:var(--aviso);box-shadow:0 0 0 3px rgba(245,158,11,.15)}
   input.correto{border-color:var(--pos);box-shadow:0 0 0 3px rgba(34,197,94,.15)}
   input.antecipado{border-color:var(--roxo)}
-  input.declaracao{border-color:var(--marca)}
 
   .check{display:flex;align-items:center;gap:9px;font-size:.85rem;color:var(--mut);cursor:pointer;margin-top:16px}
   .check input{width:16px;height:16px;accent-color:var(--marca);cursor:pointer}
@@ -407,6 +423,7 @@
   .cal-dia.incompleto{border-color:rgba(245,158,11,.5);background:rgba(245,158,11,.12);color:var(--aviso)}
   .cal-dia.folga{border-color:rgba(139,92,246,.5);background:rgba(139,92,246,.12);color:var(--roxo)}
   .cal-dia.atestado{border-color:rgba(34,197,94,.5);background:rgba(34,197,94,.15);color:var(--pos)}
+  .cal-dia.falta{border-color:var(--neg);background:rgba(210,39,47,.12);color:var(--neg)}
   .cal-dia.hoje::after{
     content:'';position:absolute;bottom:4px;left:50%;transform:translateX(-50%);
     width:4px;height:4px;border-radius:50%;background:var(--marca);
@@ -418,6 +435,7 @@
   .lg-completo{background:rgba(34,197,94,.25);border-color:rgba(34,197,94,.5)!important}
   .lg-incompleto{background:rgba(245,158,11,.25);border-color:rgba(245,158,11,.5)!important}
   .lg-folga{background:rgba(139,92,246,.25);border-color:rgba(139,92,246,.5)!important}
+  .lg-falta{background:rgba(210,39,47,.2);border-color:var(--neg)!important}
   .lg-sabado{border-style:dashed!important}
   .lg-atestado{background:rgba(34,197,94,.18);border-color:rgba(34,197,94,.5)!important}
 
@@ -437,6 +455,7 @@
   .tag{font-size:.74rem;background:#5c6168;color:#fff;padding:2px 6px;border-radius:5px;margin-left:6px}
   .tag.andamento{background:#955b00}
   .tag.revisar{background:var(--marca)}
+  .tag.falta{background:var(--marca)}
   .tag.sabado{background:#6a4bc4}
   .tag.atestado{background:var(--saldo-pos)}
   .tag.declaracao{background:#b4b7bb;color:#000}
@@ -523,6 +542,7 @@
       <div class="saldo-partes">
         <span>Horas a mais: <b class="num" id="saldoMais">00:00</b></span>
         <span>Horas a menos: <b class="num" id="saldoMenos">00:00</b></span>
+        <button type="button" class="link oculto" id="saldoFaltas"></button>
       </div>
     </div>
     <div class="faixa-ponto" id="faixaPonto">
@@ -597,22 +617,18 @@
         <div><span class="rotulo">Banco deste dia</span><div class="num" id="contaBanco">—</div><small id="contaBancoDet"></small></div>
       </div>
 
+      <div class="ausencia-dia oculto" id="ausenciaDia">
+        <span id="ausenciaDiaTexto"></span>
+        <button type="button" class="link" id="btnAlterarAusencia">Alterar</button>
+        <button type="button" class="link" id="btnRemoverAusencia">Remover</button>
+      </div>
       <div class="dia-opcoes">
-        <label class="check"><input type="checkbox" id="folga"> Folga ou feriado</label>
-        <label class="check"><input type="checkbox" id="atestado"> Atestado médico</label>
+        <button type="button" class="btn" id="btnAusencia">Registrar ausência</button>
         <div class="acoes">
           <button type="button" class="btn oculto" id="btnExcluir">Excluir este dia</button>
           <button type="submit" class="btn primario" id="btnSalvar">Salvar dia</button>
         </div>
       </div>
-      <details class="declaracao-box" id="declaracaoBox">
-        <summary>Adicionar declaração de horas</summary>
-        <div class="grid">
-          <div><label for="declaracaoInicio">Das</label><input type="time" id="declaracaoInicio"></div>
-          <div><label for="declaracaoFim">Até</label><input type="time" id="declaracaoFim"></div>
-        </div>
-        <p class="nota">Para horas fora do escritório (cliente, reunião) que não foram batidas no relógio.</p>
-      </details>
     </div>
   </form>
 
@@ -632,8 +648,9 @@
         <div class="cal-legenda">
           <span><i class="lg lg-completo"></i>Completo</span>
           <span><i class="lg lg-incompleto"></i>Incompleto</span>
-          <span><i class="lg lg-folga"></i>Folga</span>
+          <span><i class="lg lg-folga"></i>Folga ou feriado</span>
           <span><i class="lg lg-atestado"></i>Atestado</span>
+          <span><i class="lg lg-falta"></i>Sem batida</span>
           <span><i class="lg lg-sabado"></i>Fim de semana (banco)</span>
           <span><i class="lg-fechamento"></i>Fechamento</span>
         </div>
@@ -654,7 +671,8 @@
         <p class="nota">
           Dias com as 4 batidas ou com entrada+saída contam no saldo.
           <strong>Sem batida de almoço</strong>, o dia é limitado à jornada (nunca fica positivo).
-          Sábados, domingos, folgas e atestados não exigem jornada.
+          Sábados, domingos, feriados, folgas e atestados não exigem jornada.
+          <strong>Dia útil sem nenhuma batida</strong>, a partir de 16/12/2026, desconta a jornada inteira.
           Clique em uma linha para editar.
         </p>
     </section>
@@ -711,7 +729,7 @@
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></button></div></div>
           <button type="button" class="btn" id="btnJornada">Aplicar jornada</button>
         </div>
-        <p class="nota">Dias anteriores a essa data mantêm a jornada antiga. Fins de semana, folgas e atestados têm jornada 00:00.</p>
+        <p class="nota">Dias anteriores a essa data mantêm a jornada antiga. Fins de semana, feriados, folgas e atestados têm jornada 00:00.</p>
       </section>
 
       <section class="painel">
@@ -727,6 +745,33 @@
         </p>
       </section>
 </aside>
+
+<div class="gaveta janela oculto" id="gavetaAusencia" role="dialog" aria-modal="true" aria-labelledby="tituloAusencia">
+  <div class="gaveta-topo"><h2 id="tituloAusencia">Registrar ausência</h2></div>
+  <fieldset class="tipos">
+    <legend>O que aconteceu?</legend>
+    <label><input type="radio" name="tipoAusencia" value="declaracao" id="tipoDeclaracao"><span>Declaração de horas</span></label>
+    <label><input type="radio" name="tipoAusencia" value="atestado" id="tipoAtestado"><span>Atestado médico</span></label>
+    <label><input type="radio" name="tipoAusencia" value="folga" id="tipoFolga"><span>Feriado ou folga</span></label>
+  </fieldset>
+  <div id="camposAusencia">
+    <div class="grid">
+      <div><label id="rotuloAusenciaDe">Dia</label><div class="campo-dia"><input type="hidden" id="ausenciaDe">
+          <button type="button" class="btn-dia" id="btn_ausenciaDe" aria-haspopup="dialog" aria-expanded="false" aria-labelledby="rotuloAusenciaDe texto_ausenciaDe"><span class="num" id="texto_ausenciaDe"></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></button></div></div>
+      <div><label id="rotuloAusenciaAte">Até</label><div class="campo-dia"><input type="hidden" id="ausenciaAte">
+          <button type="button" class="btn-dia" id="btn_ausenciaAte" aria-haspopup="dialog" aria-expanded="false" aria-labelledby="rotuloAusenciaAte texto_ausenciaAte"><span class="num" id="texto_ausenciaAte"></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></button></div></div>
+    </div>
+    <div class="grid" id="horasDeclaracao">
+      <div><label for="declaracaoInicio">Das</label><input type="time" id="declaracaoInicio"></div>
+      <div><label for="declaracaoFim">Até as</label><input type="time" id="declaracaoFim"></div>
+    </div>
+  </div>
+  <p class="efeito" id="efeitoAusencia" role="status"></p>
+  <div class="acoes">
+    <button type="button" class="btn" data-fechar>Cancelar</button>
+    <button type="button" class="btn primario" id="btnSalvarAusencia">Salvar ausência</button>
+  </div>
+</div>
 
 <div id="popHora" class="pop-dia pop-hora oculto" role="dialog" aria-label="Escolher o horário">
   <div class="roletes">
@@ -871,6 +916,7 @@
   const AVISO_LIMITE_MIN = 5;            // antecedência do alarme do limite de banco
   const INICIO_BANCO_MIN = 5;            // minutos após a saída prevista para lembrar do limite
   const LIMITE_AVISO_MIN = LIMITE_BANCO_DIA + 120; // depois disso não avisa mais
+  const INICIO_FALTAS    = '2026-12-16'; // dia útil sem batida desconta a jornada a partir daqui
   const CAMPOS_HORA = ORDEM.concat(['declaracaoInicio','declaracaoFim']);
 
   let registros = [];
@@ -984,6 +1030,14 @@
   const fmtData = iso => { const [a,m,d] = iso.split('-'); return `${d}/${m}/${a}`; };
   const fmtDataObj = d => pad(d.getDate()) + '/' + pad(d.getMonth()+1) + '/' + d.getFullYear();
   const hojeISO = () => { const d = new Date(); return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate()); };
+  const isoDe = d => d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+  const dataDe = iso => new Date(Number(iso.slice(0, 4)), Number(iso.slice(5, 7)) - 1, Number(iso.slice(8, 10)));
+  // Datas de "de" até "ate", com as duas pontas
+  function diasEntre(de, ate){
+    const lista = [];
+    for(const d = dataDe(de); isoDe(d) <= ate; d.setDate(d.getDate() + 1)) lista.push(isoDe(d));
+    return lista;
+  }
   const uid = () => {
     try{ if(typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') return crypto.randomUUID(); }catch(e){}
     return 'id-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2,10);
@@ -1004,6 +1058,23 @@
     return dia === 6 ? 'sábado' : dia === 0 ? 'domingo' : '';
   }
   const isFimDeSemana = iso => nomeFimDeSemana(iso) !== '';
+
+  // Feriados nacionais por lei. Carnaval e Corpus Christi são ponto facultativo e ficam de fora.
+  const FERIADOS_FIXOS = {
+    '01-01': 'Confraternização Universal', '04-21': 'Tiradentes', '05-01': 'Dia do Trabalho',
+    '09-07': 'Independência', '10-12': 'Nossa Senhora Aparecida', '11-02': 'Finados',
+    '11-15': 'Proclamação da República', '11-20': 'Consciência Negra', '12-25': 'Natal'
+  };
+  function sextaSanta(ano){
+    const a = ano % 19, b = Math.floor(ano / 100), c = ano % 100;
+    const h = (19 * a + b - Math.floor(b / 4) - Math.floor((b - Math.floor((b + 8) / 25) + 1) / 3) + 15) % 30;
+    const l = (32 + 2 * (b % 4) + 2 * Math.floor(c / 4) - h - c % 4) % 7;
+    const m = Math.floor((a + 11 * h + 22 * l) / 451), n = h + l - 7 * m + 114;
+    return isoDe(new Date(ano, Math.floor(n / 31) - 1, n % 31 + 1 - 2));
+  }
+  function feriadoNacional(iso){
+    return FERIADOS_FIXOS[iso.slice(5)] || (iso === sextaSanta(Number(iso.slice(0, 4))) ? 'Sexta-feira Santa' : '');
+  }
 
   // Jornada em vigor numa data
   function jornadaDe(iso){
@@ -1151,6 +1222,7 @@
   // Dia "completo" para efeito de saldo: folga/atestado, 4 batidas, entrada+saída,
   // ou declaração sem nenhuma batida em aberto.
   function diaCompleto(r){
+    if(r.falta) return true;
     if(r.folga || r.atestado) return true;
     if(batidasInvalidas(r)) return false;
     if(somenteEntradaSaida(r)) return true;
@@ -1162,9 +1234,24 @@
     return ORDEM.some(c => r[c]) || temDeclaracao(r);
   }
 
+  const diaVazio = r => !r.folga && !r.atestado && !diaTemAlgo(r);
+  // Dias úteis já encerrados sem nenhuma batida, desde INICIO_FALTAS ou do
+  // primeiro lançamento da pessoa, o que vier depois. Não são gravados.
+  function diasSemBatida(){
+    const lancados = new Set(registros.filter(r => !diaVazio(r)).map(r => r.data));
+    if(!lancados.size) return [];
+    const primeiro = [...lancados].reduce((a, b) => a < b ? a : b);
+    const ontem = new Date(); ontem.setDate(ontem.getDate() - 1);
+    return diasEntre(primeiro > INICIO_FALTAS ? primeiro : INICIO_FALTAS, isoDe(ontem))
+      .filter(iso => !lancados.has(iso) && !isFimDeSemana(iso) && !feriadoNacional(iso))
+      .map(iso => ({ data: iso, falta: true, esperado: 0 }));
+  }
+  // Tudo que entra na conta do banco
+  const diasDoBanco = () => registros.filter(r => !diaVazio(r)).concat(diasSemBatida());
+
   function calcularSaldoTotal(ignorarData){
     let t = 0, e = 0;
-    registros.forEach(r => {
+    diasDoBanco().forEach(r => {
       if(r.data !== ignorarData && diaCompleto(r)){
         t += trabalhadoMin(r);
         e += esperadoEfetivo(r);
@@ -1288,10 +1375,7 @@
   function selecionarDiaMantendoRascunho(r){
     temRascunho = false;
     selecionarDia(r.data);
-    CAMPOS_HORA.forEach(c => { $(c).value = r[c] || ''; });
-    $('folga').checked = !!r.folga; $('atestado').checked = !!r.atestado;
-    $('declaracaoBox').open = !!(r.declaracaoInicio || r.declaracaoFim);
-    atualizarDisableForm();
+    ORDEM.forEach(c => { if(!$(c).disabled) $(c).value = r[c] || ''; });
     formSujo = true;
     guardarRascunho();
     atualizarStatusForm(); atualizarPrevisao(); marcarCorretos();
@@ -1473,7 +1557,7 @@
   // Enquanto há pop-up ou painel aberto, o que está atrás não recebe clique nem teclado
   function travarFundo(){
     $('pagina').inert = !!(modalAberto || gavetaAberta);
-    $('gavetaAjustes').inert = !!modalAberto;
+    if(gavetaAberta) $(gavetaAberta).inert = !!modalAberto;
   }
 
   /* Avisos e perguntas do próprio site, no lugar das janelas do navegador */
@@ -1779,6 +1863,8 @@
     if(r.atestado || r.folga || isFimDeSemana(hoje)){
       valor = r.atestado ? 'Atestado' : r.folga ? 'Folga' : 'Livre';
       det = 'Sem jornada exigida hoje';
+    } else if(!r.entrada && feriadoNacional(hoje)){
+      valor = 'Livre'; det = 'Feriado nacional: ' + feriadoNacional(hoje); // a extensão do Chrome reconhece "Livre"
     } else if(r.saida){
       rotulo = 'Saída registrada hoje'; valor = r.saida; det = 'Jornada encerrada';
     } else if(!r.entrada){
@@ -1825,8 +1911,10 @@
       somar(t.entrada, t.saidaAlmoco, t.saida);
       somar(t.voltaAlmoco, t.saida);
     }
-    const jornada = esperadoEfetivo(r), completo = diaCompleto(r) && (r.folga || r.atestado || diaTemAlgo(r));
-    const semJornada = r.folga || r.atestado;
+    const feriado = diaVazio(r) && !!feriadoNacional(r.data);
+    const falta = diaVazio(r) && diasSemBatida().some(x => x.data === r.data);
+    const semJornada = r.folga || r.atestado || feriado;
+    const jornada = feriado ? 0 : esperadoEfetivo(r), completo = falta || semJornada || (diaCompleto(r) && diaTemAlgo(r));
     const total = completo ? trabalhadoMin(r) : feitos.reduce((soma, [a, b]) => soma + b - a, 0) + duracaoDeclaracao(r);
     $('contaTrabalhado').textContent = minParaHhmm(total);
     $('contaTrabalhadoDet').textContent = jornada ? 'de ' + minParaHhmm(jornada) + ' de jornada' : semJornada ? 'Sem jornada exigida' : 'Conta tudo como banco';
@@ -1835,6 +1923,7 @@
     $('contaBancoDet').textContent =
       invalida ? 'Horários fora de ordem. Confira.' :
       !completo ? 'Aparece quando a saída for informada' :
+      falta ? 'Descontado: dia sem batida' :
       banco > LIMITE_BANCO_DIA ? 'Acima do máximo de ' + fmtLimiteBanco() :
       banco > 0 ? 'Entra no seu saldo' : banco < 0 ? 'Será descontado do saldo' : 'Dia sem diferença';
 
@@ -1907,8 +1996,10 @@
   function lerForm(){
     const iso = $('data').value;
     const salvo = registros.find(x => x.data === iso);
-    const r = { data: iso, folga: $('folga').checked, atestado: $('atestado').checked, esperado: salvo ? salvo.esperado : 0 };
-    CAMPOS_HORA.forEach(c => { r[c] = $(c).value || null; });
+    // Ausência não é digitada aqui: vem do que está salvo no dia
+    const r = { data: iso, folga: !!(salvo && salvo.folga), atestado: !!(salvo && salvo.atestado), esperado: salvo ? salvo.esperado : 0,
+      declaracaoInicio: salvo ? salvo.declaracaoInicio : null, declaracaoFim: salvo ? salvo.declaracaoFim : null };
+    ORDEM.forEach(c => { r[c] = $(c).value || null; });
     return r;
   }
   function duracaoAlmoco(r){
@@ -1936,6 +2027,7 @@
     let rotulo = 'Saída prevista', valor = '—:—', det;
     if(r.folga){ det = 'Dia de folga'; }
     else if(r.atestado){ valor = 'Justificado'; det = 'Dia com atestado'; }
+    else if(!r.entrada && feriadoNacional(r.data)){ valor = 'Livre'; det = 'Feriado nacional'; }
     else if(fds){ valor = 'Livre'; det = fds === 'domingo' ? 'Domingo sem jornada' : 'Sábado sem jornada'; }
     else {
       const p = calcularSaidaPrevista();
@@ -1959,6 +2051,7 @@
   function htmlDias(ano, mes, escolhido){
     const diasNoMes = new Date(ano, mes + 1, 0).getDate();
     const dataForm = escolhido;
+    const faltas = new Set(diasSemBatida().map(r => r.data));
     const hoje = hojeISO();
     let html = '<div class="cal-dia vazio"></div>'.repeat(new Date(ano, mes, 1).getDay());
     for(let d = 1; d <= diasNoMes; d++){
@@ -1973,10 +2066,12 @@
         else if(diaCompleto(reg)) cls += ' completo';
         else if(diaTemAlgo(reg)) cls += ' incompleto';
       }
-      if(d === DIA_FECHAMENTO){ cls += ' fechamento'; dica = ' title="Fechamento do ponto"'; }
+      if(faltas.has(iso)){ cls += ' falta'; dica = 'Dia sem batida'; }
+      else if((!reg || diaVazio(reg)) && feriadoNacional(iso)){ cls += ' folga'; dica = 'Feriado: ' + feriadoNacional(iso); }
+      if(d === DIA_FECHAMENTO){ cls += ' fechamento'; dica = 'Fechamento do ponto' + (dica ? '. ' + dica : ''); }
       if(iso === hoje) cls += ' hoje';
       if(iso === dataForm) cls += ' selecionado';
-      html += '<button type="button" class="' + cls + '" data-data="' + iso + '"' + dica +
+      html += '<button type="button" class="' + cls + '" data-data="' + iso + '"' + (dica ? ' title="' + dica + '"' : '') +
         (iso === dataForm ? ' aria-current="date"' : '') + '>' + d + '</button>';
     }
     return html;
@@ -2019,8 +2114,6 @@
   /* ---------------- Seletor de dia ---------------- */
   let popCampo = 'data', popBotao = $('btnDia');   // campo que o seletor está preenchendo
   let popMes = null;   // primeiro dia do mês aberto no seletor; null = fechado
-  const isoDe = d => d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
-  const dataDe = iso => new Date(Number(iso.slice(0, 4)), Number(iso.slice(5, 7)) - 1, Number(iso.slice(8, 10)));
   function mostrarMes(d, focarIso){
     popMes = new Date(d.getFullYear(), d.getMonth(), 1);
     $('popTitulo').textContent = MESES[popMes.getMonth()] + ' ' + popMes.getFullYear();
@@ -2049,13 +2142,23 @@
   function mostrarJornadaDe(){
     $('btnJornadaDeTexto').textContent = $('jornadaDe').value ? fmtData($('jornadaDe').value) : 'Escolher';
   }
+  // Campo: [botão, o que fazer quando a pessoa escolhe o dia]
+  const CAMPOS_DIA = {
+    data: ['btnDia'],
+    jornadaDe: ['btnJornadaDe', mostrarJornadaDe],
+    ausenciaDe: ['btn_ausenciaDe', () => { if($('ausenciaAte').value < $('ausenciaDe').value) $('ausenciaAte').value = $('ausenciaDe').value; atualizarAusencia(); }],
+    ausenciaAte: ['btn_ausenciaAte', () => { if($('ausenciaAte').value < $('ausenciaDe').value) $('ausenciaDe').value = $('ausenciaAte').value; atualizarAusencia(); }]
+  };
   function escolherDia(iso){
     fecharPopDia(true);
-    if(popCampo === 'data') trocarDia(iso);
-    else { $(popCampo).value = iso; mostrarJornadaDe(); }
+    if(popCampo === 'data'){ trocarDia(iso); return; }
+    $(popCampo).value = iso;
+    CAMPOS_DIA[popCampo][1]();
   }
-  [['data', 'btnDia'], ['jornadaDe', 'btnJornadaDe']].forEach(([campo, id]) =>
-    $(id).addEventListener('click', () => popMes && popCampo === campo ? fecharPopDia() : abrirPopDia(campo, $(id))));
+  Object.keys(CAMPOS_DIA).forEach(campo => {
+    const b = $(CAMPOS_DIA[campo][0]);
+    b.addEventListener('click', () => popMes && popCampo === campo ? fecharPopDia() : abrirPopDia(campo, b));
+  });
   $('popPrev').addEventListener('click', () => mostrarMes(new Date(popMes.getFullYear(), popMes.getMonth() - 1, 1)));
   $('popNext').addEventListener('click', () => mostrarMes(new Date(popMes.getFullYear(), popMes.getMonth() + 1, 1)));
   $('popHoje').addEventListener('click', () => escolherDia(hojeISO()));
@@ -2212,6 +2315,7 @@
     if(id === 'saidaAlmoco') return '12:00';
     if(id === 'voltaAlmoco') return $('saidaAlmoco').value ? minParaHhmm((hhmmParaMin($('saidaAlmoco').value) + ALMOCO_PADRAO) % 1440) : '13:00';
     if(id === 'saida') return (calcularSaidaPrevista() || { hhmm: minParaHhmm(jornada % 1440) }).hhmm;
+    if(id === 'declaracaoFim' && $('declaracaoInicio').value) return minParaHhmm((hhmmParaMin($('declaracaoInicio').value) + 60) % 1440);
     return '08:00';
   }
 
@@ -2294,59 +2398,41 @@
       i.classList.remove('divergente','correto','antecipado');
     });
   }
-  let batidasGuardadas = null;
-  function atualizarDisableForm(){
-    // Folga/atestado bloqueia as batidas; desmarcar devolve o que estava digitado
-    const bloqueado = $('atestado').checked || $('folga').checked;
-    if(bloqueado && !batidasGuardadas){
-      batidasGuardadas = {};
-      CAMPOS_HORA.forEach(c => { batidasGuardadas[c] = $(c).value; $(c).value = ''; });
-    } else if(!bloqueado && batidasGuardadas){
-      CAMPOS_HORA.forEach(c => { $(c).value = batidasGuardadas[c]; });
-      batidasGuardadas = null;
-    }
-    CAMPOS_HORA.forEach(c => { $(c).disabled = bloqueado; botaoHora($(c)).disabled = bloqueado; });
-    $('declaracaoBox').classList.toggle('oculto-box', bloqueado);
+  const nomeAusencia = r => r.atestado ? 'Atestado médico' : r.folga ? 'Feriado ou folga' :
+    temDeclaracao(r) ? 'Declaração das ' + r.declaracaoInicio + ' às ' + r.declaracaoFim : '';
+  // Tudo que depende do que está salvo no dia, sem mexer nas batidas digitadas
+  function mostrarSituacao(){
+    const iso = $('data').value, r = registros.find(x => x.data === iso);
+    editandoId = r ? r.id : null;
+    const travado = !!(r && (r.folga || r.atestado));
+    ORDEM.forEach(c => { $(c).disabled = travado; botaoHora($(c)).disabled = travado; });
+
+    const ausencia = r ? nomeAusencia(r) : '', feriado = !r || diaVazio(r) ? feriadoNacional(iso) : '';
+    const falta = diasSemBatida().find(x => x.data === iso);
+    $('ausenciaDia').classList.toggle('oculto', !ausencia && !feriado);
+    $('ausenciaDiaTexto').innerHTML = ausencia
+      ? '<b>' + ausencia + '</b><br>' + (travado ? 'Este dia não desconta horas do banco.' : 'Conta como ' + minParaHhmm(duracaoDeclaracao(r)) + ' trabalhadas.')
+      : '<b>Feriado nacional: ' + feriado + '</b><br>Sem batidas, este dia não desconta horas do banco.';
+    $('btnAlterarAusencia').classList.toggle('oculto', !ausencia);
+    $('btnRemoverAusencia').classList.toggle('oculto', !ausencia);
+    $('btnAusencia').classList.toggle('oculto', !!ausencia);
+    $('btnSalvar').classList.toggle('oculto', travado);
+    $('btnExcluir').classList.toggle('oculto', !r || travado);
+    $('btnSalvar').textContent = r ? 'Salvar alterações' : 'Salvar dia';
+    $('situacaoDia').textContent = travado ? 'Dia com ausência registrada.' :
+      falta ? 'Dia sem batida: desconta ' + minParaHhmm(esperadoEfetivo(falta)) + ' do banco. Informe os horários ou registre uma ausência.' :
+      r ? 'Dia já registrado. Altere o que precisar e salve.' : 'Informe seus horários para calcular as horas.';
   }
 
   function carregarDiaNoForm(){
     const iso = $('data').value;
     if(!iso) return;
-    batidasGuardadas = null;
     diaNoForm = iso;
     formSujo = false;
     atualizarStatusForm();
     const r = registros.find(x => x.data === iso);
-    if(r){
-      editandoId = r.id;
-      // Limpa bloqueio antes de preencher
-      ['entrada','saidaAlmoco','voltaAlmoco','saida','declaracaoInicio','declaracaoFim'].forEach(id => $(id).disabled = false);
-      $('entrada').value     = r.entrada || '';
-      $('saidaAlmoco').value = r.saidaAlmoco || '';
-      $('voltaAlmoco').value = r.voltaAlmoco || '';
-      $('saida').value       = r.saida || '';
-      $('declaracaoInicio').value = r.declaracaoInicio || '';
-      $('declaracaoFim').value    = r.declaracaoFim || '';
-      $('folga').checked     = !!r.folga;
-      $('atestado').checked  = !!r.atestado;
-      $('situacaoDia').textContent = 'Dia já registrado. Altere o que precisar e salve.';
-      $('btnSalvar').textContent = 'Salvar alterações';
-      $('btnExcluir').classList.remove('oculto');
-    } else {
-      editandoId = null;
-      ['entrada','saidaAlmoco','voltaAlmoco','saida','declaracaoInicio','declaracaoFim'].forEach(id => {
-        const el = $(id);
-        el.disabled = false;
-        el.value = '';
-      });
-      $('folga').checked = false;
-      $('atestado').checked = false;
-      $('situacaoDia').textContent = 'Informe seus horários para calcular as horas.';
-      $('btnSalvar').textContent = 'Salvar dia';
-      $('btnExcluir').classList.add('oculto');
-    }
-    $('declaracaoBox').open = !!(r && temDeclaracao(r));
-    atualizarDisableForm();
+    ORDEM.forEach(c => { $(c).value = r && r[c] || ''; });
+    mostrarSituacao();
     limparAlertas();
     estadoSucessoAnterior = false;
     atualizarPrevisao();
@@ -2425,14 +2511,125 @@
     }
   });
 
-  // Declaração: auto-preenche o "até" com +1h quando "de" é preenchido
-  $('declaracaoInicio').addEventListener('change', function(){
-    if(this.value && !$('declaracaoFim').value){
-      const [h, m] = this.value.split(':').map(Number);
-      const dt = new Date(); dt.setHours(h, m + 60, 0, 0);
-      $('declaracaoFim').value = pad(dt.getHours()) + ':' + pad(dt.getMinutes());
+  /* ---------------- Registrar ausência ---------------- */
+  const tipoAusencia = () => (document.querySelector('input[name=tipoAusencia]:checked') || {}).value || '';
+  function abrirAusencia(){
+    const iso = $('data').value, r = registros.find(x => x.data === iso);
+    const tipo = !r ? '' : r.atestado ? 'atestado' : r.folga ? 'folga' : temDeclaracao(r) ? 'declaracao' : '';
+    document.querySelectorAll('input[name=tipoAusencia]').forEach(i => { i.checked = i.value === tipo; });
+    $('ausenciaDe').value = $('ausenciaAte').value = iso;
+    $('declaracaoInicio').value = r && r.declaracaoInicio || '';
+    $('declaracaoFim').value = r && r.declaracaoFim || '';
+    atualizarAusencia();
+    abrirGaveta('gavetaAusencia', { atestado: 'tipoAtestado', folga: 'tipoFolga' }[tipo] || 'tipoDeclaracao');
+  }
+  // Dias que a ausência alcança: fim de semana não tem jornada e fica como está
+  function diasDaAusencia(){
+    if(tipoAusencia() === 'declaracao') return [$('ausenciaDe').value];
+    return diasEntre($('ausenciaDe').value, $('ausenciaAte').value).filter(iso => !isFimDeSemana(iso));
+  }
+  const fmtDias = n => n + (n === 1 ? ' dia útil' : ' dias úteis');
+  function comDeclaracao(iso){
+    const salvo = registros.find(x => x.data === iso);
+    const base = salvo && !salvo.folga && !salvo.atestado ? salvo : { data: iso, esperado: salvo ? salvo.esperado : 0 };
+    return normalizarRegistro(Object.assign({}, base, { declaracaoInicio: $('declaracaoInicio').value, declaracaoFim: $('declaracaoFim').value }));
+  }
+  function atualizarAusencia(){
+    const tipo = tipoAusencia(), decl = tipo === 'declaracao';
+    ['ausenciaDe', 'ausenciaAte'].forEach(c => { $('texto_' + c).textContent = fmtData($(c).value); });
+    $('camposAusencia').classList.toggle('oculto', !tipo);
+    $('horasDeclaracao').classList.toggle('oculto', !decl);
+    $('rotuloAusenciaAte').parentElement.classList.toggle('oculto', decl);
+    $('rotuloAusenciaDe').textContent = decl ? 'Dia' : 'De';
+    $('btnSalvarAusencia').disabled = !tipo;
+    let texto = 'Escolha uma opção para continuar.';
+    if(decl){
+      const r = comDeclaracao($('ausenciaDe').value), jornada = esperadoEfetivo(r);
+      texto = 'Informe o horário coberto pela declaração.';
+      if(temDeclaracao(r) && duracaoDeclaracao(r)){
+        texto = 'Conta como ' + minParaHhmm(duracaoDeclaracao(r)) + ' trabalhadas.';
+        if(jornada && !ORDEM.some(c => r[c]) && trabalhadoMin(r) < jornada)
+          texto += ' Sem batidas nesse dia, as outras ' + minParaHhmm(jornada - trabalhadoMin(r)) + ' da jornada são descontadas do banco.';
+      }
+    } else if(tipo){
+      const n = diasDaAusencia().length;
+      texto = !n ? 'Fim de semana já não desconta horas do banco.' :
+        fmtDias(n) + (n === 1 ? ' que não desconta' : ' que não descontam') + ' horas do banco.';
     }
+    $('efeitoAusencia').textContent = texto;
+  }
+  function salvarAusencia(){
+    const tipo = tipoAusencia(), dias = diasDaAusencia();
+    if(tipo === 'declaracao'){
+      const de = $('declaracaoInicio').value, ate = $('declaracaoFim').value;
+      if(!de || !ate){ avisar('Declaração incompleta', 'Preencha o início e o fim da declaração de horas.'); return; }
+      if(de === ate){ avisar('Horários iguais', 'O início e o fim da declaração precisam ser diferentes.'); return; }
+      const trocar = registros.some(r => r.data === dias[0] && (r.folga || r.atestado));
+      const gravar = () => gravarAusencia([comDeclaracao(dias[0])], 'Declaração de ' + fmtData(dias[0]) + ', das ' + de + ' às ' + ate + '.');
+      const conferir = () => trocar ? perguntar({
+        titulo: 'Trocar a ausência deste dia?', texto: fmtData(dias[0]) + ' já tem atestado ou folga. A declaração entra no lugar.', sim: 'Trocar'
+      }, gravar) : gravar();
+      if(ate < de) perguntar({
+        titulo: 'Terminou no dia seguinte?', texto: 'O fim é menor que o início. Confirme se a declaração passou da meia-noite.',
+        sim: 'Sim, passou da meia-noite', nao: 'Corrigir horários'
+      }, conferir);
+      else conferir();
+      return;
+    }
+    if(!dias.length){ avisar('Nada para registrar', 'O período escolhido só tem fim de semana, que já não desconta horas.'); return; }
+    if(dias.length > 260){ avisar('Período muito longo', 'Registre no máximo um ano por vez.'); return; }
+    const novos = dias.map(iso => normalizarRegistro({ data: iso, [tipo]: true, esperado: (registros.find(r => r.data === iso) || {}).esperado }));
+    const noForm = formSujo && dias.includes(diaNoForm) && ORDEM.some(c => $(c).value);
+    const comHoras = dias.filter(iso => (noForm && iso === diaNoForm) || registros.some(r => r.data === iso && diaTemAlgo(r)));
+    const nome = tipo === 'atestado' ? 'Atestado médico' : 'Feriado ou folga';
+    const texto = nome + (dias.length === 1 ? ' em ' + fmtData(dias[0]) : ' de ' + fmtData(dias[0]) + ' a ' + fmtData(dias[dias.length - 1]) + ', ' + fmtDias(dias.length)) + '.';
+    if(comHoras.length) perguntar({
+      titulo: 'Apagar os horários já informados?',
+      texto: 'Com horários: ' + comHoras.map(fmtData).join(', ') + '.\nEles serão apagados e a ausência entra no lugar.',
+      sim: 'Apagar e registrar', perigo: true
+    }, () => gravarAusencia(novos, texto));
+    else gravarAusencia(novos, texto);
+  }
+  function gravarAusencia(novos, texto){
+    try{
+      salvarRegistros(novos);
+      depoisDaAusencia(novos.map(r => r.data));
+      avisar('Ausência registrada', texto + '\nSeu banco de horas: ' + fmtSaldo(calcularSaldoTotal()) + '.');
+    }catch(err){ avisarErroAoSalvar(err); }
+  }
+  // Batidas digitadas e ainda não salvas continuam no formulário, a não ser que o dia tenha virado ausência
+  function depoisDaAusencia(datas){
+    fecharGaveta();
+    const r = registros.find(x => x.data === diaNoForm);
+    if(!formSujo || (datas.includes(diaNoForm) && r && (r.folga || r.atestado))) carregarDiaNoForm();
+    else { mostrarSituacao(); atualizarStatusForm(); atualizarPrevisao(); marcarCorretos(); }
+    render();
+  }
+  $('btnAusencia').addEventListener('click', abrirAusencia);
+  $('btnAlterarAusencia').addEventListener('click', abrirAusencia);
+  $('btnSalvarAusencia').addEventListener('click', salvarAusencia);
+  document.querySelectorAll('input[name=tipoAusencia]').forEach(i => i.addEventListener('change', atualizarAusencia));
+  $('btnRemoverAusencia').addEventListener('click', () => {
+    const r = registros.find(x => x.id === editandoId);
+    if(!r) return;
+    perguntar({
+      titulo: 'Remover a ausência?', texto: nomeAusencia(r) + ', em ' + fmtData(r.data) + '. O saldo será recalculado.', sim: 'Remover', perigo: true
+    }, () => {
+      try{
+        sincronizar();
+        // Só a ausência sai; as batidas do dia ficam
+        registros = registros.map(x => x.data === r.data ? Object.assign({}, x, { folga: false, atestado: false, declaracaoInicio: null, declaracaoFim: null }) : x)
+                             .filter(x => x.data !== r.data || !diaVazio(x));
+        persistirComStatus();
+        depoisDaAusencia([r.data]);
+      }catch(err){ avisarErroAoSalvar(err); }
+    });
   });
+  ['declaracaoInicio', 'declaracaoFim'].forEach(id => $(id).addEventListener('change', () => {
+    if(id === 'declaracaoInicio' && $(id).value && !$('declaracaoFim').value)
+      $('declaracaoFim').value = minParaHhmm((hhmmParaMin($(id).value) + 60) % 1440);
+    atualizarAusencia();
+  }));
 
   /* ---------------- Verifica sucesso ---------------- */
   function verificarSucesso(){
@@ -2508,32 +2705,15 @@
     confirmarExclusao(r);
   });
 
-  $('folga').addEventListener('change', () => {
-    if($('folga').checked) $('atestado').checked = false;
-    cancelarAlerta();
-    atualizarDisableForm();
-    atualizarPrevisao();
-    marcarCorretos();
-    estadoSucessoAnterior = false;
-    if(!$('folga').checked) verificarSucesso();
-  });
-
-  $('atestado').addEventListener('change', () => {
-    if($('atestado').checked) $('folga').checked = false;
-    cancelarAlerta();
-    atualizarDisableForm();
-    atualizarPrevisao();
-    marcarCorretos();
-    estadoSucessoAnterior = false;
-    if(!$('atestado').checked) verificarSucesso();
-  });
-
   /* ---------------- Salvar ---------------- */
-  function salvarRegistro(novoReg){
+  function salvarRegistros(novos){
     sincronizar();
-    const i = registros.findIndex(r => r.data === novoReg.data);
-    if(i >= 0){ novoReg.id = registros[i].id; registros[i] = novoReg; }
-    else { novoReg.id = uid(); registros.push(novoReg); }
+    novos.forEach(novo => {
+      novo.esperado = novo.esperado || jornadaDe(novo.data); // dia já lançado mantém a jornada com que foi registrado
+      const i = registros.findIndex(r => r.data === novo.data);
+      if(i >= 0){ novo.id = registros[i].id; registros[i] = novo; }
+      else { novo.id = uid(); registros.push(novo); }
+    });
     persistirComStatus();
   }
 
@@ -2542,7 +2722,7 @@
     try{
       const iso = $('data').value;
       if(!iso){ avisar('Falta o dia', 'Escolha o dia antes de salvar.'); return; }
-      const incompleto = CAMPOS_HORA.find(c => $(c).validity.badInput);
+      const incompleto = ORDEM.find(c => $(c).validity.badInput);
       if(incompleto){
         avisar('Horário incompleto', 'Digite a hora e os minutos em "' + document.querySelector('label[for=' + incompleto + ']').textContent + '".');
         return;
@@ -2550,18 +2730,14 @@
 
       const novoReg = lerForm();
       if(!novoReg.folga && !novoReg.atestado){
-        if(!!novoReg.declaracaoInicio !== !!novoReg.declaracaoFim){
-          avisar('Declaração incompleta', 'Preencha o início e o fim da declaração de horas.'); return;
-        }
         if(!diaTemAlgo(novoReg)){
-          avisar('Nada para salvar', 'Informe pelo menos um horário, uma declaração, ou marque folga ou atestado.'); return;
+          avisar('Nada para salvar', 'Informe pelo menos um horário ou use "Registrar ausência".'); return;
         }
         const linha = linhaDoTempo(novoReg);
         if(linha.invalida){
           avisar('Horários fora de ordem', 'Confira a entrada, o almoço e a saída.'); return;
         }
-        const declVira = temDeclaracao(novoReg) && novoReg.declaracaoFim < novoReg.declaracaoInicio;
-        if(linha.viraDia || declVira){
+        if(linha.viraDia){
           perguntar({
             titulo: 'Terminou no dia seguinte?',
             texto: 'Há um horário menor que o anterior. Confirme se o período passou da meia-noite.',
@@ -2580,11 +2756,9 @@
   function salvarDia(novoReg){
     try{
       const iso = novoReg.data, fds = nomeFimDeSemana(iso);
-      // Dia já lançado mantém a jornada com que foi registrado
-      novoReg.esperado = novoReg.esperado || jornadaDe(iso);
 
       dispararAlertaPendente();
-      salvarRegistro(novoReg);
+      salvarRegistros([novoReg]);
       carregarDiaNoForm();
       render();
 
@@ -2685,13 +2859,14 @@
   /* ---------------- Render ---------------- */
   function render(){
     let totalTrab = 0, totalEsp = 0, completos = 0, andamento = 0, mais = 0, menos = 0;
-    registros.forEach(r => {
+    const dias = diasDoBanco(), faltas = dias.filter(r => r.falta);
+    dias.forEach(r => {
       if(diaCompleto(r)){
         totalTrab += trabalhadoMin(r);
         totalEsp  += esperadoEfetivo(r);
         const dif = trabalhadoMin(r) - esperadoEfetivo(r);
         if(dif > 0) mais += dif; else menos += dif;
-        completos++;
+        if(!r.falta) completos++;
       } else if(diaTemAlgo(r)) andamento++;
     });
     const saldo = totalTrab - totalEsp;
@@ -2702,12 +2877,15 @@
     $('saldoFrase').textContent = saldo > 0 ? 'Você tem horas positivas' : saldo < 0 ? 'Você tem horas negativas' : 'Seu banco está zerado';
     $('saldoMais').textContent  = fmtSaldo(mais);
     $('saldoMenos').textContent = fmtSaldo(menos);
+    $('saldoFaltas').classList.toggle('oculto', !faltas.length);
+    $('saldoFaltas').textContent = (faltas.length === 1 ? '1 dia sem batida: ' : faltas.length + ' dias sem batida: ') +
+      fmtSaldo(-faltas.reduce((soma, r) => soma + esperadoEfetivo(r), 0));
     $('statTrab').textContent   = minParaHhmm(totalTrab);
     $('statEsp').textContent    = minParaHhmm(totalEsp);
     $('statDias').textContent   = completos;
     $('statAndamento').textContent = andamento;
 
-    const ordenados = [...registros].sort((a,b) => b.data.localeCompare(a.data));
+    const ordenados = dias.sort((a,b) => b.data.localeCompare(a.data));
     const corpo = $('corpo');
     if(!ordenados.length){
       corpo.innerHTML = '<tr><td colspan="8" class="vazio">Nenhum lançamento ainda. Informe os horários acima e salve o dia.</td></tr>';
@@ -2723,6 +2901,7 @@
         // Tags
         let tags = '';
         if(isFimDeSemana(r.data)) tags += '<span class="tag sabado">' + nomeFimDeSemana(r.data) + '</span>';
+        if(r.falta) tags += '<span class="tag falta">sem batida</span>';
         if(r.atestado) tags += '<span class="tag atestado">atestado</span>';
         else if(r.folga) tags += '<span class="tag">folga</span>';
         if(batidasInvalidas(r)) tags += '<span class="tag revisar" title="Horários fora de ordem; o dia não conta no saldo">revisar</span>';
@@ -2739,7 +2918,7 @@
                 ' (' + minParaHhmm(duracaoDeclaracao(r)) + ')</span>';
         }
 
-        return '<tr class="clickable" data-editar="' + r.id + '">' +
+        return '<tr class="clickable" data-dia="' + r.data + '"' + (r.falta ? '' : ' data-editar="' + r.id + '"') + '>' +
           '<td>' + fmtData(r.data) + tags + sub + '</td>' +
           '<td>' + valOuTraco(r.entrada) + '</td>' +
           '<td>' + valOuTraco(r.saidaAlmoco) + '</td>' +
@@ -2747,7 +2926,7 @@
           '<td>' + valOuTraco(r.saida) + '</td>' +
           '<td>' + (trab > 0 ? minParaHhmm(trab) : '<span class="mut">—</span>') + '</td>' +
           '<td class="forte ' + cls + '">' + (completo ? fmtSaldo(s) : '<span class="mut">—</span>') + '</td>' +
-          '<td><button class="icone" data-excluir="' + r.id + '" title="Excluir" aria-label="Excluir ' + fmtData(r.data) + '"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9 7V4.5h6V7M6.5 7l1 13h9l1-13M10 11v5M14 11v5"/></svg></button></td>' +
+          '<td>' + (r.falta ? '' : '<button class="icone" data-excluir="' + r.id + '" title="Excluir" aria-label="Excluir ' + fmtData(r.data) + '"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9 7V4.5h6V7M6.5 7l1 13h9l1-13M10 11v5M14 11v5"/></svg></button>') + '</td>' +
         '</tr>';
       }).join('');
     }
@@ -2763,13 +2942,13 @@
       if(r) confirmarExclusao(r);
       return;
     }
-    const tr = e.target.closest('tr[data-editar]');
-    if(tr){
-      const id = tr.dataset.editar;
-      const r = registros.find(x => x.id === id);
-      if(!r) return;
-      editarDia(r.data);
-    }
+    const tr = e.target.closest('tr[data-dia]');
+    if(tr) editarDia(tr.dataset.dia);
+  });
+
+  $('saldoFaltas').addEventListener('click', () => {
+    const faltas = diasSemBatida();
+    if(faltas.length) editarDia(faltas[faltas.length - 1].data);
   });
 
   /* ---------------- Backup ---------------- */
@@ -2864,7 +3043,8 @@
     diaAtual = hoje;
     preencherConfig();
     if($('data').value === ontem && !formSujo) selecionarDia(hoje);
-    else renderCalendario();
+    else mostrarSituacao();
+    render(); // o dia que acabou sem batida passa a descontar
     atualizarFaixaPonto();
     verificarAvisoFechamento();
   }
