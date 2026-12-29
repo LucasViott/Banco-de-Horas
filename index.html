@@ -14,15 +14,16 @@
   })();
 </script>
 <link rel="icon" type="image/svg+xml" href="marca/QT_reduzido_cor.svg">
-<link rel="preload" href="fontes/nunito.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fontes/figtree.woff2" as="font" type="font/woff2" crossorigin>
 <style>
-  @font-face{font-family:Nunito;src:url(fontes/nunito.woff2) format("woff2");font-weight:200 1000;font-display:swap}
+  @font-face{font-family:Figtree;src:url(fontes/figtree.woff2) format("woff2");font-weight:300 900;font-display:swap}
   *{box-sizing:border-box}
   /* Cores do manual da marca: vermelho #D2272F, preto, branco, cinza #B4B7BB e grafite #202328.
-     Vermelho: cartao do dia, selecao e exclusao. Grafite: acoes e saldo. Verde, ambar e roxo so indicam estado. */
+     Grafite: cor principal. Vermelho: secundaria, na ponta dos degrades, na selecao e na exclusao.
+     Verde, ambar e roxo so indicam estado. */
   html{--marca:#d2272f; --sobre-marca:#ffffff; --tinta:#202328; --saldo-pos:#1a7a4c;
-    /* Degrades: partem da cor da marca e so escurecem, para o texto branco manter o contraste */
-    --grad-marca:linear-gradient(135deg,#d2272f 15%,#8a1219 100%);
+    --grad-principal:linear-gradient(115deg,#202328 0%,#2b2a2f 45%,#7d1b22 80%,#d2272f 100%);
+    --grad-perigo:linear-gradient(135deg,#d2272f 30%,#a81b22 100%);
     --grad-grafite:linear-gradient(135deg,#434952 0%,#202328 70%);
     --grad-claro:linear-gradient(135deg,#ffffff 40%,#dcdee1 100%);
     --grad-fundo:linear-gradient(180deg,#ffffff 0,#f0f0f2 420px)}
@@ -31,7 +32,8 @@
     --borda:#444a52; --borda-input:#666c75;
     --txt:#ffffff; --mut:#b4b7bb;
     --pos:#5fd39a; --neg:#ff9296; --sobre-acao:#202328; --foco:#ffffff;
-    --hover-btn:#3e444c; --aviso:#f2b134; --roxo:#c3b1f5; --grad-saldo:linear-gradient(135deg,#25292f 0%,#000000 75%); --grad-acao:var(--grad-claro);
+    --hover-btn:#3e444c; --aviso:#f2b134; --roxo:#c3b1f5; --grad-saldo:linear-gradient(135deg,#25292f 0%,#000000 75%);
+    --grad-principal:linear-gradient(115deg,#434952 0%,#3b3c43 45%,#81222a 80%,#d2272f 100%); --grad-acao:var(--grad-claro);
     --grad-fundo:linear-gradient(180deg,#2b2f36 0,#1a1c20 420px);
   }
   html[data-tema="claro"]{
@@ -41,13 +43,13 @@
     --pos:#1a7a4c; --neg:#c2202a; --sobre-acao:#ffffff; --foco:#202328;
     --grad-saldo:var(--grad-grafite); --grad-acao:var(--grad-grafite); --hover-btn:#e8e9eb; --aviso:#955b00; --roxo:#6a4bc4;
   }
-  html{--hoje-linha:rgba(255,255,255,.35)}
+  html{--hoje-linha:rgba(255,255,255,.24)}
   /* Troca de tema: a tela inteira muda junta, num unico esmaecer */
   html.trocando-tema *,html.trocando-tema *::before,html.trocando-tema *::after{transition:none !important}
   ::view-transition-old(root),::view-transition-new(root){animation-duration:.22s}
   body{
     margin:0; padding:0 20px 60px;
-    font-family:Nunito,"Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;
+    font-family:Figtree,"Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;font-variant-numeric:tabular-nums;
     color:var(--txt); background:var(--grad-fundo) var(--bg); min-height:100vh;
   }
   .num{font-variant-numeric:tabular-nums}
@@ -67,7 +69,7 @@
   .pop-dia{--foco:var(--txt)}
 
   /* ---- Hoje ---- */
-  .cartao-hoje{background:var(--grad-marca);color:#fff;border-radius:16px}
+  .cartao-hoje{background:var(--grad-principal);color:#fff;border-radius:16px}
   .hoje-topo{display:grid;grid-template-columns:minmax(0,1fr) minmax(250px,330px)}
   .hoje-acao{padding:26px 32px 22px;display:flex;flex-direction:column;justify-content:center;gap:6px}
   .hoje-frase{font-size:clamp(1.35rem,2.8vw,1.8rem);line-height:1.2;font-weight:700}
@@ -79,7 +81,9 @@
   .cartao-hoje input.correto{box-shadow:inset 0 0 0 3px #1a7a4c}
   .cartao-hoje input.divergente{box-shadow:inset 0 0 0 3px #b87400}
   .cartao-hoje input.antecipado{box-shadow:inset 0 0 0 3px #6a4bc4}
-  .cartao-hoje .btn.primario{background:var(--grad-grafite) border-box;border-color:transparent;color:#fff;font-size:1.05rem;padding:13px 24px}
+  .cartao-hoje .btn.primario{background:var(--grad-claro) border-box;border-color:transparent;color:var(--tinta);font-size:1.05rem;padding:13px 24px}
+  /* Nos pop-ups do cartao, o fundo e claro ou escuro conforme o tema */
+  .cartao-hoje .pop-dia .btn.primario{background:var(--grad-acao) border-box;color:var(--sobre-acao)}
   .cartao-hoje .btn:not(.primario){background:transparent;color:#fff;border-color:rgba(255,255,255,.5)}
   .cartao-hoje .btn:not(.primario):hover{background:rgba(255,255,255,.12)}
   .cartao-hoje .check input{color-scheme:light}
@@ -92,19 +96,19 @@
   .saida-hoje-valor{font-size:clamp(3rem,7vw,4.2rem);font-weight:700;line-height:1}
   .saida-hoje-det{font-size:1rem;line-height:1.4}
   .saida-hoje.perto{background:var(--grad-claro);color:var(--tinta)}
-  .saida-hoje.passou{background:var(--grad-grafite)}
+  .saida-hoje.passou{background:var(--grad-perigo)}
 
   /* Regua do dia: periodos trabalhados numa linha de horas */
   .regua-area{border-top:1px solid var(--hoje-linha);padding:20px 32px 26px}
   .regua-resumo{display:flex;justify-content:space-between;gap:8px 20px;flex-wrap:wrap;font-size:.92rem;margin-bottom:26px}
   .regua-legenda{margin-left:20px;white-space:nowrap}
   .regua-legenda i{display:inline-block;width:22px;height:11px;margin-right:7px;border-radius:2px;background:repeating-linear-gradient(120deg,rgba(255,255,255,.95) 0 3px,transparent 3px 7px)}
-  .regua{position:relative;height:26px;background:rgba(0,0,0,.24);border-radius:5px;margin-bottom:26px}
+  .regua{position:relative;height:26px;background:rgba(255,255,255,.12);border-radius:5px;margin-bottom:26px}
   .regua > *{position:absolute;top:0;bottom:0}
   .regua .previsto{background:rgba(255,255,255,.28)}
   .regua .extra{background:repeating-linear-gradient(120deg,rgba(255,255,255,.75) 0 4px,transparent 4px 9px)}
   .regua .feito{background:#fff;border-radius:4px}
-  .regua .agora-marca{width:3px;background:var(--tinta);box-shadow:0 0 0 1px #fff;top:-7px;bottom:-5px}
+  .regua .agora-marca{width:3px;background:var(--marca);box-shadow:0 0 0 1px #fff;top:-7px;bottom:-5px}
   .regua .agora-marca span{position:absolute;bottom:100%;left:50%;transform:translateX(-50%);font-size:.78rem;white-space:nowrap}
   .regua .hora{top:100%;bottom:auto;transform:translateX(-50%);font-size:.78rem;padding-top:4px;opacity:.85}
   .passos{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
@@ -176,7 +180,7 @@
   .btn-hora svg{width:20px;height:20px}
   .pop-hora{width:min(264px,calc(100vw - 64px))}
   .roletes{position:relative;display:grid;grid-template-columns:1fr 1fr;column-gap:28px}
-  .roletes::before{content:'';position:absolute;left:0;right:0;top:108px;height:44px;border-radius:8px;background:var(--grad-marca)}
+  .roletes::before{content:'';position:absolute;left:0;right:0;top:108px;height:44px;border-radius:8px;background:var(--grad-principal)}
   .roletes::after{content:':';position:absolute;left:50%;top:108px;transform:translateX(-50%);line-height:40px;font-size:1.6rem;font-weight:700;color:var(--sobre-marca)}
   .roletes p{margin:0;height:20px;line-height:20px;text-align:center;font-size:.88rem;color:var(--mut)}
   .rolete{
@@ -464,7 +468,7 @@
   .modal-conteudo p{margin:0 0 20px;font-size:.9rem;color:var(--mut);line-height:1.5}
   #dialogoTexto{white-space:pre-line;font-size:1rem}
   #dialogo .acoes{margin:0}
-  .btn.perigo.cheio{background:var(--grad-marca) border-box;border-color:transparent;color:#fff;font-weight:700}
+  .btn.perigo.cheio{background:var(--grad-perigo) border-box;border-color:transparent;color:#fff;font-weight:700}
   .btn.perigo.cheio:hover{opacity:.88}
   .modal-sucesso h3{color:var(--pos)}
   .modal-fechamento h3{color:var(--aviso)}
